@@ -1,0 +1,50 @@
+<section data-view="unavailable" hidden><p data-t="unavailable"></p></section>
+
+<section data-view="login" hidden>
+  <p data-t="loginHelp"></p>
+  <a id="signIn" class="button primary" target="_blank" rel="noopener" data-t="signIn"></a>
+  <p class="muted" data-t="signInBack"></p>
+  <div id="quickPart" hidden>
+    <p class="or"><span data-t="or"></span></p>
+    <button type="button" id="quick" class="button" data-t="quick"></button>
+    <p class="muted" data-t="quickHelp"></p>
+  </div>
+</section>
+
+<section data-view="quick" hidden>
+  <p data-t="quickEnter"></p>
+  <p id="quickCode" class="code"></p>
+  <p class="muted" data-t="quickWait"></p>
+  <button type="button" id="quickCancel" class="button" data-t="cancel"></button>
+</section>
+
+<section data-view="ready" hidden>
+  <p data-t="intro"></p>
+  <p class="account"><span data-t="account"></span> <strong class="name"></strong></p>
+  <button type="button" id="make" class="button primary" data-t="make"></button>
+  <button type="button" id="other" class="plain" data-t="other"></button>
+  <details><summary data-t="whatTitle"></summary><p data-t="what"></p></details>
+</section>
+
+<section data-view="code" hidden>
+  <p class="account"><span data-t="account"></span> <strong class="name"></strong></p>
+  <p data-t="codeHelp"></p>
+  <p id="code" class="code"></p>
+  <div class="row">
+    <button type="button" id="copy" class="button" data-t="copy" hidden></button>
+    <a id="portal" class="button primary" target="_blank" rel="noopener noreferrer" data-t="portal" hidden></a>
+  </div>
+  <p class="muted" data-t="codeWait"></p>
+</section>
+
+<section data-view="linked" hidden>
+  <p class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="linked"></span></p>
+  <p class="account"><span data-t="account"></span> <strong class="name"></strong></p>
+  <p id="portalAccount" class="account" hidden><span data-t="portalAccount"></span> <strong id="accountName"></strong></p>
+  <p class="muted" data-t="linkedHelp"></p>
+</section>
+
+<section data-view="expired" hidden>
+  <p data-t="expired"></p>
+  <button type="button" id="again" class="button primary" data-t="again"></button>
+</section>

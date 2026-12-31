@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "0c1de8a4-6f3b-4d5e-9b7a-2f64c08e51d7",
+    "name": "Filmodex",
+    "overview": "Connects Jellyfin with your own Filmodex portal (beta)",
+    "description": "Beta. Sends the list of movies and series from the libraries you select to your own Filmodex portal, with resolution, audio, subtitles and covers. People who link their account also get watch history and favorites in the portal. Needs a running Filmodex portal: https://github.com/0jarek/filmodex-portal",
+    "owner": "0jarek",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/0jarek/filmodex-plugin/main/images/filmodex.png",
+    "versions": [
+      {
+        "version": "0.10.0.0",
+        "changelog": "First public release. This is a beta: back up Jellyfin before you install it and start with one small library.\n\n- Sends movies and series from selected libraries to your Filmodex portal: titles, covers, resolution, audio and subtitle languages, file size and length.\n- Keeps the portal up to date. Changes usually arrive within a minute, and a daily comparison sends only the differences.\n- Never removes movies from the portal just because a disk is disconnected or a folder cannot be read.\n- Optional account linking: watch history goes to the portal, and favorites work both ways.\n- The first import can be stopped in Jellyfin's scheduled tasks and resumed later.\n- Can be installed and updated from the Jellyfin plugin catalog. Requires Jellyfin 12.4.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/0jarek/filmodex-plugin/releases/download/v0.10.0-beta/filmodex-0.10.0.zip",
+        "checksum": "d76ba9ba1582e5881e056998945b94b4",
+        "timestamp": "2026-12-31T06:32:46Z"
+      }
+    ]
+  }
+]

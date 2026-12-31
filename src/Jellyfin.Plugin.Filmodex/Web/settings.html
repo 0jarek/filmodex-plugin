@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Filmodex</title></head>
+<body>
+<div id="FilmodexPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+  <div data-role="content"><div class="content-primary">
+    <style>
+      #FilmodexPage section { margin: 0 0 2.2em; max-width: 54em; } #fxUnsafe { max-width: 54em; }
+      #FilmodexPage dl { display: grid; grid-template-columns: max-content 1fr; gap: .4em 1.4em; margin: 0; }
+      #FilmodexPage dt { opacity: .7; } #FilmodexPage dd { margin: 0; overflow-wrap: anywhere; }
+      #FilmodexPage .fxHead { display: flex; justify-content: space-between; align-items: center; }
+      #FilmodexPage .fxWarn { border-left: 4px solid #e5a00d; padding: .6em 1em; margin: 1em 0; background: rgba(229,160,13,.12); }
+      #FilmodexPage .fxBad { border-left-color: #d9534f; background: rgba(217,83,79,.14); }
+      #FilmodexPage .fxRow { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 1em; }
+      #FilmodexPage .fxLink { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4em 1em; padding: .7em 0; border-bottom: 1px solid rgba(128,128,128,.35); }
+      #FilmodexPage .fxLink > div { overflow-wrap: anywhere; }
+      #FilmodexPage [hidden] { display: none !important; }
+    </style>
+    <div class="fxHead"><h1>Filmodex</h1><button type="button" is="emby-button" class="raised" id="fxLang"></button></div>
+    <div id="fxMessage" class="fxWarn" role="status" hidden></div>
+
+    <section id="fxConnect" hidden>
+      <h2 data-t="connectTitle"></h2>
+      <p data-t="connectHelp"></p>
+      <form id="fxForm">
+        <div class="inputContainer"><label class="inputLabel" for="fxUrl" data-t="url"></label><input id="fxUrl" type="url" is="emby-input" required placeholder="https://" /></div>
+        <div id="fxHttpRow" hidden>
+          <label class="checkboxContainer"><input id="fxHttp" type="checkbox" is="emby-checkbox" /><span data-t="allowHttp"></span></label>
+          <div class="fxWarn fxBad" data-t="httpRisk"></div>
+        </div>
+        <div id="fxCertRow" hidden>
+          <label class="checkboxContainer"><input id="fxCert" type="checkbox" is="emby-checkbox" /><span data-t="skipCert"></span></label>
+          <div class="fxWarn fxBad" data-t="certRisk"></div>
+        </div>
+        <div class="inputContainer"><label class="inputLabel" for="fxCode" data-t="code"></label><input id="fxCode" type="text" is="emby-input" required autocomplete="off" /></div>
+        <div class="inputContainer"><label class="inputLabel" for="fxName" data-t="name"></label><input id="fxName" type="text" is="emby-input" required maxlength="100" /></div>
+        <button is="emby-button" type="submit" class="raised button-submit block"><span data-t="connect"></span></button>
+      </form>
+    </section>
+
+    <div id="fxConnected" hidden>
+      <div id="fxUnsafe"></div>
+      <section>
+        <h2 data-t="stateTitle"></h2>
+        <dl id="fxState"></dl>
+        <div id="fxErrors"></div>
+        <div class="fxRow">
+          <button type="button" is="emby-button" class="raised" id="fxCheck"><span data-t="check"></span></button>
+          <button type="button" is="emby-button" class="raised button-submit" id="fxSync"><span data-t="sync"></span></button>
+        </div>
+        <div class="fieldDescription" data-t="syncHelp"></div>
+      </section>
+      <section>
+        <h2 data-t="libsTitle"></h2>
+        <p data-t="libsHelp"></p>
+        <div id="fxLibs"></div>
+        <div class="fxRow"><button type="button" is="emby-button" class="raised button-submit" id="fxSaveLibs"><span data-t="saveLibs"></span></button></div>
+      </section>
+      <section id="fxLinks" hidden>
+        <h2 data-t="linksTitle"></h2>
+        <p data-t="linksHelp"></p>
+        <p><span data-t="linksPage"></span> <a id="fxLinkPage" class="button-link" target="_blank" rel="noopener"></a></p>
+        <div id="fxLinkErrors"></div>
+        <h3 data-t="linksActive"></h3>
+        <div id="fxLinkList"></div>
+        <h3 data-t="linksNew"></h3>
+        <p data-t="linksNewHelp"></p>
+        <div class="selectContainer"><label class="selectLabel" for="fxUser" data-t="linkUser"></label><select id="fxUser" is="emby-select"></select></div>
+        <div class="selectContainer"><label class="selectLabel" for="fxAccount" data-t="linkAccount"></label><select id="fxAccount" is="emby-select"></select></div>
+        <div class="fxRow">
+          <button type="button" is="emby-button" class="raised button-submit" id="fxLink"><span data-t="link"></span></button>
+          <button type="button" is="emby-button" class="raised" id="fxAccountsAgain"><span data-t="accountsAgain"></span></button>
+        </div>
+      </section>
+      <section>
+        <h2 data-t="addressTitle"></h2>
+        <p data-t="addressHelp"></p>
+        <form id="fxAddress">
+        <div class="inputContainer"><label class="inputLabel" for="fxNewUrl" data-t="url"></label><input id="fxNewUrl" type="url" is="emby-input" required placeholder="https://" /></div>
+        <div id="fxNewHttpRow" hidden>
+          <label class="checkboxContainer"><input id="fxNewHttp" type="checkbox" is="emby-checkbox" /><span data-t="allowHttp"></span></label>
+          <div class="fxWarn fxBad" data-t="httpRisk"></div>
+        </div>
+        <div id="fxNewCertRow" hidden>
+          <label class="checkboxContainer"><input id="fxNewCert" type="checkbox" is="emby-checkbox" /><span data-t="skipCert"></span></label>
+          <div class="fxWarn fxBad" data-t="certRisk"></div>
+        </div>
+        <div class="fxRow"><button is="emby-button" type="submit" class="raised"><span data-t="saveAddress"></span></button></div>
+        </form>
+      </section>
+      <section>
+        <h2 data-t="securityTitle"></h2>
+        <p data-t="securityHelp"></p>
+        <div id="fxExposed" class="fxWarn" data-t="exposed" hidden></div>
+        <div class="fxRow">
+          <button type="button" is="emby-button" class="raised" id="fxRotate"><span data-t="rotate"></span></button>
+          <button type="button" is="emby-button" class="raised button-delete" id="fxDisconnect"><span data-t="disconnect"></span></button>
+        </div>
+      </section>
+    </div>
+  </div></div>
+  <script>
+  (function () {
+    'use strict';
+    var T = {
+      pl: {
+        connectTitle: 'Połącz z portalem', connectHelp: 'Jednorazowy kod dostaniesz od głównego administratora portalu. Kod działa 24 godziny.',
+        url: 'Adres portalu', code: 'Kod rejestracji', name: 'Nazwa tego serwera w portalu', connect: 'Połącz',
+        allowHttp: 'Znam ryzyko, używaj nieszyfrowanego połączenia (http://)', skipCert: 'Znam ryzyko, nie sprawdzaj certyfikatu portalu',
+        httpRisk: 'Kto ma dostęp do sieci między tym serwerem a portalem, odczyta listę filmów i seriali oraz historię oglądania połączonych osób. Przy łączeniu i zmianie sekretu odczyta też sekret serwera, a z nim może podszyć się pod ten serwer.',
+        certRisk: 'Plugin nie zauważy, że zamiast portalu odpowiada ktoś inny. Kto ma dostęp do sieci między tym serwerem a portalem, może się tak podstawić i odczytać listę filmów i seriali, historię oglądania połączonych osób i nowy sekret serwera, a z nim podszyć się pod ten serwer.',
+        httpOn: 'Połączenie z portalem nie jest szyfrowane.', certOn: 'Plugin nie sprawdza certyfikatu portalu.',
+        addressTitle: 'Adres portalu', addressHelp: 'Zmiana adresu nie wymaga nowego kodu. Plugin zapisze nowy adres, gdy odpowie z niego ten sam portal.', saveAddress: 'Zapisz adres', addressSaved: 'Zapisano. Wynik sprawdzenia połączenia jest w części Stan.',
+        exposed: 'Obecny sekret przyszedł połączeniem, na którym ktoś mógł go odczytać. Kliknij „Zmień sekret”.',
+        stateTitle: 'Stan', check: 'Sprawdź połączenie', sync: 'Pełna synchronizacja teraz', syncHelp: 'Wysyła całą listę plików, także gdy nic się nie zmieniło. Zastąpi ona obecną listę tego serwera w portalu. Historia, oceny i listy użytkowników zostają.',
+        libsTitle: 'Biblioteki', libsHelp: 'Do portalu trafią filmy i seriale tylko z zaznaczonych bibliotek. Odznaczenie biblioteki ukrywa jej kopie w portalu.',
+        saveLibs: 'Zapisz wybór bibliotek', noLibs: 'Jellyfin nie ma żadnej biblioteki filmów ani seriali.',
+        securityTitle: 'Bezpieczeństwo', securityHelp: 'Zmiana sekretu nie przerywa synchronizacji. Odłączenie usuwa połączenie z tego serwera i wymaga nowego kodu.',
+        rotate: 'Zmień sekret', disconnect: 'Odłącz od portalu', disconnectAsk: 'Odłączyć ten serwer od portalu? Ponowne połączenie wymaga nowego kodu.',
+        portal: 'Portal', instance: 'ID instancji', status: 'Połączenie', contact: 'Ostatni kontakt', full: 'Ostatnia pełna synchronizacja', change: 'Ostatnia wysłana zmiana', compare: 'Ostatnie porównanie z portalem', c_same: 'zgodne', c_sent: 'wysłane różnice: {0}', c_partial: 'niepełne, bo części plików lub folderów nie dało się odczytać; wysłane różnice: {0}', c_full: 'lista nadal się różniła, więc plugin wysłał ją całą', c_mismatch: 'lista nadal się różni; plugin spróbuje ponownie w następnym terminie', comparing: 'Trwa porównanie z portalem.',
+        copies: 'Kopie w portalu', series: 'Seriale w portalu', noId: 'Filmy bez ID', noIdHelp: ' (trafią do moderacji w portalu)', rejected: 'Odrzucone przez portal', skipped: 'Pominięte przez portal', processing: 'Dane wysłane. Portal jeszcze je przetwarza.', removalSkipped: 'Portal przyjął dane, ale nie usunął brakujących kopii, bo część pozycji była błędna.', changesPaused: 'Portal nie przyjmuje jeszcze zmian na bieżąco. Trafią do niego w codziennej pełnej synchronizacji.', ghosts: 'Wpisy bez pliku', ghostsHelp: ' (Jellyfin ma je w bazie, ale plików nie ma na dysku; nie są wysyłane)',
+        never: 'jeszcze nie było', running: 'Trwa pełna synchronizacja.', needed: 'Pełna synchronizacja czeka na wykonanie.', i_stopped: 'Zadanie zatrzymane. Ruszy w następnym terminie, najpóźniej po dobie, albo po kliknięciu „Pełna synchronizacja teraz”.',
+        importTitle: 'Trwa pierwszy import.', i_libraries: 'Wybierz biblioteki, żeby go zacząć.', i_waiting: 'Lista filmów i seriali czeka na wysłanie.', i_sending: 'Wysłano {0} z {1} pozycji.', i_collecting: 'Plugin czyta biblioteki.', i_processing: 'Wszystkie pozycje wysłane, portal je przetwarza.', i_covers: 'Portal ma wszystkie pozycje i zbiera okładki. Wysłano okładek: {0}.',
+        importRest: 'Zmiany w bibliotece, historia oglądania i ulubione wyjdą, gdy portal potwierdzi, że przyjął wszystko.', importRestOld: 'Zmiany w bibliotece, historia oglądania i ulubione wyjdą, gdy portal przetworzy te dane.', imported: 'Pierwszy import', importedAt: 'Portal przyjął wszystkie dane: {0}', importedPartly: 'Portal przyjął dane, które udało się odczytać: {0}. Reszta dojdzie, gdy wszystkie foldery będą dostępne.',
+        s_active: 'aktywne', s_pending: 'czeka na zatwierdzenie w portalu', s_blocked: 'zablokowane w portalu', s_revoked: 'cofnięte w portalu; połącz ponownie nowym kodem', s_unknown: 'jeszcze niesprawdzone', s_unsupported: 'portal wymaga innej wersji pluginu',
+        b_empty: 'Folder jest pusty. Jeśli dysk się odłączył, nic nie rób: kopie w portalu zostają. Jeśli folder jest pusty celowo, potwierdź to.',
+        b_unreadable: 'Nie można odczytać folderu. Kopie w portalu zostają do czasu, aż dysk wróci.', b_not_ready: 'Jellyfin jeszcze przygotowuje tę bibliotekę.',
+        confirmEmpty: 'Folder jest celowo pusty', confirmAsk: 'Potwierdzić, że folder jest naprawdę pusty? Portal usunie dostępność tytułów z tej biblioteki.',
+        k_Movies: 'filmy', k_Shows: 'seriale', k_Mixed: 'filmy i seriale', n_Movies: 'Filmy', n_Series: 'Seriale', n_Episodes: 'Odcinki', n_Loose: 'Odcinki bez serialu', n_SeriesWithoutId: 'Seriale bez ID',
+        looseHelp: 'Odcinki bez serialu nie trafią do portalu. Włóż każdy serial do osobnego folderu i przeskanuj bibliotekę.',
+        noSeries: 'Portal nie przyjmuje jeszcze seriali, więc do portalu trafiają same filmy. Gdy portal zacznie je przyjmować, plugin wyśle je sam.',
+        confirmSeriesHelp: 'Ta biblioteka zawiera też seriale. Została wybrana, gdy plugin wysyłał same filmy, dlatego seriale czekają na Twoją zgodę.', confirmSeries: 'Wysyłaj też seriale',
+        blockedSeries: 'Nie można odczytać folderu tych seriali: {0}. Ich odcinki zostają w portalu, dopóki folder nie wróci.',
+        saved: 'Zapisano.', connected: 'Połączono. Teraz główny administrator musi zatwierdzić ten serwer w portalu.', rotated: 'Sekret zmieniony.', queued: 'Synchronizacja uruchomiona.', gone: 'Odłączono od portalu.',
+        linksTitle: 'Połączone konta', linksHelp: 'Portal może pokazywać historię oglądania i ulubione osób, które połączą swoje konto Jellyfin z kontem w portalu. Może też zmieniać ulubione filmy i seriale połączonej osoby w Jellyfinie i nic więcej. Danych pozostałych osób plugin nie czyta.',
+        linksPage: 'Każdy może połączyć swoje konto sam, na stronie:', linksActive: 'Powiązania', linksNone: 'Nie ma jeszcze żadnych powiązań.', linksNew: 'Połącz konta', linksNewHelp: 'Na liście kont portalu są tylko osoby, którym przypisano ten serwer. Nazwy kont Jellyfina zostają na tym serwerze.',
+        linkUser: 'Konto Jellyfin', linkAccount: 'Konto w portalu', link: 'Połącz', linkChoose: 'Wybierz…', noAccounts: 'Brak wolnych kont', accountsAgain: 'Odśwież listę kont', unlink: 'Rozłącz',
+        linkAsk: 'Czy na pewno połączyć konto Jellyfin „{0}” z kontem portalu „{1}”? Historia oglądania i ulubione konta „{0}” będą widoczne dla „{1}”, a „{1}” będzie zmieniać te ulubione w portalu.', unlinkAsk: 'Rozłączyć konto Jellyfin „{0}” i konto portalu „{1}”? Historia i ulubione przestaną być wysyłane, a portal nie zmieni już ulubionych. To, co portal już ma, zostanie w portalu.', orphanAsk: 'Zakończyć stare powiązanie konta portalu „{0}”?',
+        linkSince: 'od {0}', linkSent: 'ostatnio wysłano: {0}', linkUnknown: 'nazwa nieznana', orphan: 'Połącz ponownie', orphanHelp: 'Plugin nie wie, którego konta Jellyfina dotyczy to powiązanie, np. po utracie pliku. Rozłącz je i połącz konta jeszcze raz.', linkMissing: 'Wybierz oba konta.', linked: 'Konta połączone.', unlinked: 'Konta rozłączone.', linksWaiting: 'Wysyłanie historii czeka. ', favoritesWaiting: 'Wysyłanie ulubionych czeka. ',
+        e_already_linked: 'Jedno z tych kont jest już połączone.', e_unknown_account: 'Portal nie zna już tego konta. Odśwież listę kont.', e_unknown_link: 'Tego powiązania już nie ma.', e_links_unavailable: 'Portal nie obsługuje teraz łączenia kont.',
+        e_unreachable: 'Portal nie odpowiada. Plugin spróbuje ponownie.', e_timeout: 'Portal nie odpowiedział na czas. Plugin spróbuje ponownie.', e_tls_error: 'Certyfikat portalu jest nieprawidłowy albo połączenie HTTPS się nie udało.',
+        e_redirect: 'Portal przekierowuje pod inny adres. Wpisz docelowy adres portalu.', e_invalid_url: 'Adres musi zaczynać się od https:// albo http://.', e_http_consent: 'Ten adres nie jest szyfrowany, więc plugin nic pod niego nie wysyła. Wpisz adres https:// albo zaznacz zgodę przy adresie.', e_missing_data: 'Uzupełnij wszystkie pola.',
+        e_unsupported_contract: 'Portal i plugin mają niezgodne wersje. Zaktualizuj starszy z nich.', e_folders_blocked: 'Wstrzymano usuwanie: co najmniej jeden folder jest pusty lub nieczytelny.', e_read_errors: 'Nie wszystkie pozycje udało się odczytać, więc portal niczego nie usunie. Szczegóły są w logu Jellyfina.',
+        e_incomplete_run: 'Portal nie otrzymał kompletu danych. Plugin wykona nową pełną synchronizację, najwyżej raz na godzinę.', e_job_failed: 'Portal nie przetworzył danych. Plugin wykona pełną synchronizację.', e_invalid_registration_code: 'Kod jest nieprawidłowy, zużyty albo wygasł. Poproś o nowy.', e_invalid_signature: 'Portal nie rozpoznał podpisu. Jeśli to nie minie, połącz serwer ponownie nowym kodem.', e_invalid_timestamp: 'Portal odrzucił żądanie z powodu różnicy czasu.', e_other: 'Błąd portalu: ', skew: 'Zegar serwera różni się od portalu o {0} s. Ustaw właściwy czas.', e_page: 'Nie udało się połączyć z Jellyfinem.'
+      },
+      en: {
+        connectTitle: 'Connect to the portal', connectHelp: 'Get a one-time code from the main portal administrator. The code works for 24 hours.',
+        url: 'Portal address', code: 'Registration code', name: 'Name of this server in the portal', connect: 'Connect',
+        allowHttp: 'I understand the risk, use an unencrypted connection (http://)', skipCert: "I understand the risk, do not verify the portal's certificate",
+        httpRisk: 'Anyone with access to the network between this server and the portal can read the list of movies and series and the watch history of linked people. When you connect or change the secret, they can also read the server secret and use it to impersonate this server.',
+        certRisk: 'The plugin will not notice if someone else answers instead of the portal. Anyone with access to the network between this server and the portal can do that and read the list of movies and series, the watch history of linked people and a new server secret, and use the secret to impersonate this server.',
+        httpOn: 'The connection to the portal is not encrypted.', certOn: "The plugin does not verify the portal's certificate.",
+        addressTitle: 'Portal address', addressHelp: 'Changing the address does not require a new code. The plugin saves the new address once the same portal answers from it.', saveAddress: 'Save address', addressSaved: 'Saved. The result of the connection check is in the Status section.',
+        exposed: 'The present secret arrived over a connection where someone could have read it. Click “Change secret”.',
+        stateTitle: 'Status', check: 'Check connection', sync: 'Run full sync now', syncHelp: 'Sends the whole list of files, even when nothing has changed. It replaces the present list of this server in the portal. History, ratings and user lists stay.',
+        libsTitle: 'Libraries', libsHelp: 'Only movies and series from the selected libraries are sent to the portal. Clearing a library hides its copies in the portal.',
+        saveLibs: 'Save library selection', noLibs: 'Jellyfin has no movie or series library.',
+        securityTitle: 'Security', securityHelp: 'Changing the secret does not interrupt syncing. Disconnecting removes the connection from this server and requires a new code.',
+        rotate: 'Change secret', disconnect: 'Disconnect from portal', disconnectAsk: 'Disconnect this server from the portal? Reconnecting requires a new code.',
+        portal: 'Portal', instance: 'Instance ID', status: 'Connection', contact: 'Last contact', full: 'Last full sync', change: 'Last change sent', compare: 'Last comparison with the portal', c_same: 'matches', c_sent: 'differences sent: {0}', c_partial: 'incomplete, because some files or folders could not be read; differences sent: {0}', c_full: 'the list still differed, so the plugin sent all of it', c_mismatch: 'the list still differs; the plugin will try again at the next scheduled time', comparing: 'The plugin is comparing its list with the portal.',
+        copies: 'Copies in the portal', series: 'Series in the portal', noId: 'Movies without an ID', noIdHelp: ' (they go to moderation in the portal)', rejected: 'Rejected by the portal', skipped: 'Skipped by the portal', processing: 'Data sent. The portal is still processing it.', removalSkipped: 'The portal accepted the data but did not remove missing copies because some items were invalid.', changesPaused: 'The portal does not accept live changes yet. They will arrive with the daily full sync.', ghosts: 'Entries without a file', ghostsHelp: ' (Jellyfin lists them, but the files are not on disk; they are not sent)',
+        never: 'not yet', running: 'A full sync is running.', needed: 'A full sync is waiting to run.', i_stopped: 'The task was stopped. It will start at the next scheduled time, within a day at the latest, or when you click “Run full sync now”.',
+        importTitle: 'The first import is in progress.', i_libraries: 'Select libraries to start it.', i_waiting: 'The list of movies and series is waiting to be sent.', i_sending: 'Sent {0} of {1} items.', i_collecting: 'The plugin is reading the libraries.', i_processing: 'All items are sent and the portal is processing them.', i_covers: 'The portal has all items and is collecting covers. Covers sent: {0}.',
+        importRest: 'Library changes, watch history and favorites will be sent once the portal confirms it has received everything.', importRestOld: 'Library changes, watch history and favorites will be sent once the portal has processed this data.', imported: 'First import', importedAt: 'The portal received all data: {0}', importedPartly: 'The portal received the data that could be read: {0}. The rest will follow once all folders are available.',
+        s_active: 'active', s_pending: 'waiting for approval in the portal', s_blocked: 'blocked in the portal', s_revoked: 'revoked in the portal; reconnect with a new code', s_unknown: 'not checked yet', s_unsupported: 'the portal requires another plugin version',
+        b_empty: 'The folder is empty. If the disk is disconnected, do nothing: the copies stay in the portal. If the folder is empty on purpose, confirm it.',
+        b_unreadable: 'The folder cannot be read. The copies stay in the portal until the disk is back.', b_not_ready: 'Jellyfin is still preparing this library.',
+        confirmEmpty: 'The folder is empty on purpose', confirmAsk: 'Confirm that the folder is really empty? The portal will remove availability of titles from this library.',
+        k_Movies: 'movies', k_Shows: 'series', k_Mixed: 'movies and series', n_Movies: 'Movies', n_Series: 'Series', n_Episodes: 'Episodes', n_Loose: 'Episodes without a series', n_SeriesWithoutId: 'Series without an ID',
+        looseHelp: 'Episodes without a series are not sent to the portal. Put each series in its own folder and scan the library.',
+        noSeries: 'The portal does not accept series yet, so only movies are sent. When the portal starts accepting them, the plugin will send them by itself.',
+        confirmSeriesHelp: 'This library also contains series. It was selected when the plugin sent movies only, so the series are waiting for your consent.', confirmSeries: 'Send series too',
+        blockedSeries: 'The folders of these series cannot be read: {0}. Their episodes stay in the portal until the folder is back.',
+        saved: 'Saved.', connected: 'Connected. The main administrator must now approve this server in the portal.', rotated: 'Secret changed.', queued: 'Sync started.', gone: 'Disconnected from the portal.',
+        linksTitle: 'Linked accounts', linksHelp: 'The portal can show the watch history and favorites of people who link their Jellyfin account to a portal account. It can also change the linked person’s favorite movies and series in Jellyfin, and nothing else. The plugin does not read the data of anyone else.',
+        linksPage: 'Anyone can link their own account on this page:', linksActive: 'Links', linksNone: 'There are no links yet.', linksNew: 'Link accounts', linksNewHelp: 'The list of portal accounts contains only people assigned to this server. Jellyfin account names stay on this server.',
+        linkUser: 'Jellyfin account', linkAccount: 'Portal account', link: 'Link', linkChoose: 'Choose…', noAccounts: 'No free accounts', accountsAgain: 'Refresh the account list', unlink: 'Unlink',
+        linkAsk: 'Are you sure you want to link the Jellyfin account “{0}” to the portal account “{1}”? The watch history and favorites of “{0}” will be visible to “{1}”, and “{1}” will be able to change these favorites in the portal.', unlinkAsk: 'Unlink the Jellyfin account “{0}” and the portal account “{1}”? History and favorites will no longer be sent, and the portal will no longer change favorites. What the portal already has stays in the portal.', orphanAsk: 'End the old link of the portal account “{0}”?',
+        linkSince: 'since {0}', linkSent: 'last sent: {0}', linkUnknown: 'unknown name', orphan: 'Link again', orphanHelp: 'The plugin does not know which Jellyfin account this link belongs to, for example after a file was lost. Unlink it and link the accounts again.', linkMissing: 'Choose both accounts.', linked: 'Accounts linked.', unlinked: 'Accounts unlinked.', linksWaiting: 'Sending history is waiting. ', favoritesWaiting: 'Sending favorites is waiting. ',
+        e_already_linked: 'One of these accounts is already linked.', e_unknown_account: 'The portal no longer knows this account. Refresh the account list.', e_unknown_link: 'This link no longer exists.', e_links_unavailable: 'The portal does not support linking accounts right now.',
+        e_unreachable: 'The portal is not responding. The plugin will try again.', e_timeout: 'The portal did not respond in time. The plugin will try again.', e_tls_error: 'The portal certificate is invalid or the HTTPS connection failed.',
+        e_redirect: 'The portal redirects to another address. Enter the final portal address.', e_invalid_url: 'The address must start with https:// or http://.', e_http_consent: 'This address is not encrypted, so the plugin sends nothing to it. Enter an https:// address or select the consent next to the address.', e_missing_data: 'Fill in all fields.',
+        e_unsupported_contract: 'The portal and plugin versions do not match. Update the older one.', e_folders_blocked: 'Removals are paused: at least one folder is empty or unreadable.', e_read_errors: 'Some items could not be read, so the portal will not remove anything. See the Jellyfin log for details.',
+        e_incomplete_run: 'The portal did not receive complete data. The plugin will run a new full sync, at most once an hour.', e_job_failed: 'The portal did not process the data. The plugin will run a full sync.', e_invalid_registration_code: 'The code is invalid, used or expired. Ask for a new one.', e_invalid_signature: 'The portal did not recognize the signature. If this persists, reconnect with a new code.', e_invalid_timestamp: 'The portal rejected the request because of a time difference.', e_other: 'Portal error: ', skew: 'The server clock differs from the portal by {0} s. Set the correct time.', e_page: 'Could not reach Jellyfin.'
+      }
+    };
+    var page = document.querySelector('#FilmodexPage');
+    var $ = function (id) { return page.querySelector('#' + id); };
+    var lang = localStorage.getItem('filmodex-lang') || (/^pl/i.test(document.documentElement.lang || navigator.language) ? 'pl' : 'en');
+    var view = null, timer = null, libsDirty = false, links = null, accounts = null;
+    var t = function (key) { return T[lang][key]; };
+    var el = function (tag, text) { var e = document.createElement(tag); if (text != null) { e.textContent = text; } return e; };
+
+    function errorText(code) { return t('e_' + code) || t('e_other') + code; }
+    function message(text, bad) { var m = $('fxMessage'); m.textContent = text || ''; m.hidden = !text; m.classList.toggle('fxBad', !!bad); }
+    function date(value) { return value ? new Date(value).toLocaleString(lang) : t('never'); }
+
+    function call(method, path, body) {
+      var options = { type: method, url: ApiClient.getUrl('Filmodex/' + path), dataType: 'json' };
+      if (body) { options.data = JSON.stringify(body); options.contentType = 'application/json'; }
+      return ApiClient.ajax(options);
+    }
+
+    var fill = function (text, a, b) { return text.replace(/\{0\}/g, function () { return a; }).replace(/\{1\}/g, function () { return b; }); };
+
+    function act(path, body, done) {
+      Dashboard.showLoadingMsg();
+      message('');
+      return call('POST', path, body).then(function (result) { if (result && result.State) { view = result; } else if (result && result.Links) { links = result; } message(done); return true; }, function (response) {
+        var read = response && response.json ? response.json().catch(function () { return {}; }) : Promise.resolve({});
+        return read.then(function (e) { message(e.error ? errorText(e.error) : t('e_page'), true); return false; });
+      }).then(function (ok) { Dashboard.hideLoadingMsg(); render(); return ok; });
+    }
+
+    /** Adres i zgody. Zgoda dotyczy schematu, hosta i portu, więc po ich zmianie trzeba ją zaznaczyć jeszcze raz. Serwer sprawdza to samo. */
+    function addressForm(prefix) {
+      var input = $(prefix + 'Url'), http = $(prefix + 'Http'), cert = $(prefix + 'Cert'), last = null;
+      var parse = function () { try { return new URL(input.value.trim()); } catch (e) { return null; } };
+      var self = {
+        dirty: false,
+        update: function () {
+          var url = parse(), origin = url && url.origin;
+          if (origin !== last) { http.checked = cert.checked = false; last = origin; }
+          var local = !!url && /^(localhost|127(\.\d+){3}|\[::1\])$/.test(url.hostname);
+          $(prefix + 'HttpRow').hidden = !(url && url.protocol === 'http:' && !local);
+          $(prefix + 'CertRow').hidden = !(url && url.protocol === 'https:');
+        },
+        load: function (v) {
+          if (self.dirty) { return; }
+          input.value = v.PortalUrl || ''; self.update();
+          http.checked = !!v.AllowHttp; cert.checked = !!v.SkipCertificate;
+        },
+        body: function () { return { PortalUrl: input.value, AllowHttp: http.checked, SkipCertificate: cert.checked }; }
+      };
+      input.addEventListener('input', function () { self.dirty = true; self.update(); });
+      [http, cert].forEach(function (box) { box.addEventListener('change', function () { self.dirty = true; }); });
+      return self;
+    }
+    var first = addressForm('fx'), present = addressForm('fxNew');
+
+    /** Lista wyboru zachowuje zaznaczenie, bo strona odświeża się co kilka sekund. */
+    function choices(select, items, empty) {
+      var signature = lang + JSON.stringify(items);
+      if (select.dataset.signature === signature) { return; }
+      var chosen = select.value;
+      select.dataset.signature = signature;
+      select.textContent = '';
+      [['', items.length ? t('linkChoose') : empty]].concat(items).forEach(function (item) { var o = el('option', item[1]); o.value = item[0]; select.append(o); });
+      select.value = items.some(function (i) { return i[0] === chosen; }) ? chosen : '';
+    }
+
+    function renderLinks() {
+      $('fxLinks').hidden = !(links && links.Enabled);
+      if (!links || !links.Enabled) { return; }
+      var address = ApiClient.getUrl('Filmodex/polacz');
+      $('fxLinkPage').textContent = $('fxLinkPage').href = address;
+      var errors = $('fxLinkErrors'); errors.textContent = '';
+      [['linksWaiting', links.Error], ['favoritesWaiting', links.FavoritesError]].forEach(function (p) {
+        if (p[1]) { var e = el('div', t(p[0]) + errorText(p[1].Code) + ' (' + date(p[1].At) + ')'); e.className = 'fxWarn'; errors.append(e); }
+      });
+      var list = $('fxLinkList'); list.textContent = '';
+      if (!links.Links.length && !links.Orphans.length) { list.append(el('p', t('linksNone'))); }
+      var add = function (title, details, id, question) {
+        var row = el('div'), text = el('div'), info = el('div', details); row.className = 'fxLink'; info.className = 'fieldDescription';
+        text.append(el('strong', title), info);
+        var b = document.createElement('button', 'emby-button');
+        b.setAttribute('is', 'emby-button'); b.type = 'button'; b.className = 'raised emby-button'; b.textContent = t('unlink');
+        b.addEventListener('click', function () { if (window.confirm(question)) { act('Links/Disconnect', { LinkId: id }, t('unlinked')).then(loadAccounts); } });
+        row.append(text, b); list.append(row);
+      };
+      links.Links.forEach(function (l) {
+        var user = l.UserName || t('linkUnknown'), account = l.AccountName || t('linkUnknown');
+        add(user + ' ↔ ' + account, fill(t('linkSince'), date(l.Since)) + (l.LastSent ? ', ' + fill(t('linkSent'), date(l.LastSent)) : ''), l.LinkId, fill(t('unlinkAsk'), user, account));
+      });
+      links.Orphans.forEach(function (o) {
+        var account = o.AccountName || t('linkUnknown');
+        add(t('orphan') + ': ' + account, t('orphanHelp'), o.LinkId, fill(t('orphanAsk'), account));
+      });
+      choices($('fxUser'), links.Users.map(function (u) { return [u.Id, u.Name]; }), t('noAccounts'));
+      choices($('fxAccount'), (accounts || []).filter(function (a) { return !a.Linked; }).map(function (a) { return [a.AccountRef, a.Name]; }), t('noAccounts'));
+    }
+
+    function loadAccounts() {
+      if (!links || !links.Enabled) { return; }
+      return call('GET', 'Links/Accounts').then(function (list) { accounts = list; renderLinks(); }, function () { accounts = []; renderLinks(); });
+    }
+
+    /** Pierwsze pytanie po otwarciu strony dociąga nazwy kont, następne tylko czytają stan pluginu. */
+    function loadLinks(first) {
+      return call(first ? 'POST' : 'GET', first ? 'Links/Refresh' : 'Links').then(function (v) {
+        var appeared = v.Enabled && !(links && links.Enabled);
+        links = v; renderLinks();
+        if (appeared) { return first ? loadAccounts() : loadLinks(true); }
+        if (first) { return loadAccounts(); }
+      }, function () { });
+    }
+
+    function render() {
+      renderLinks();
+      page.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
+      $('fxLang').textContent = lang === 'pl' ? 'English' : 'Polski';
+      if (!view) { return; }
+      var revoked = view.State === 'revoked';
+      $('fxConnect').hidden = view.Connected && !revoked;
+      $('fxConnected').hidden = !view.Connected;
+
+      var list = $('fxState'); list.textContent = '';
+      var row = function (name, value) { list.append(el('dt', t(name)), el('dd', value)); };
+      row('status', t('s_' + view.State) || view.State);
+      row('portal', view.PortalUrl); row('instance', view.InstanceId);
+      row('contact', date(view.LastContact)); row('full', date(view.LastFullSync)); row('change', date(view.LastChange));
+      if (view.LastCompare) { row('compare', date(view.LastCompare.At) + ' (' + fill(t('c_' + view.LastCompare.Result), view.LastCompare.Count) + ')'); }
+      if (view.ImportedAt) { row('imported', fill(t(view.ImportedPartly ? 'importedPartly' : 'importedAt'), date(view.ImportedAt))); }
+      row('copies', view.CopyCount);
+      if (view.SeriesCount) { row('series', view.SeriesCount); }
+      if (view.WithoutIdCount) { row('noId', view.WithoutIdCount + t('noIdHelp')); }
+      if (view.RejectedCount) { row('rejected', view.RejectedCount); }
+      if (view.SkippedCount) { row('skipped', view.SkippedCount); }
+      if (view.GhostCount) { row('ghosts', view.GhostCount + t('ghostsHelp')); }
+
+      if (view.Connected) { present.load(view); }
+      var unsafe = $('fxUnsafe'); unsafe.textContent = '';
+      [[view.AllowHttp, 'httpOn', 'httpRisk'], [view.SkipCertificate, 'certOn', 'certRisk']].forEach(function (w) {
+        if (w[0]) { var e = el('div'); e.className = 'fxWarn fxBad'; e.append(el('strong', t(w[1])), ' ' + t(w[2])); unsafe.append(e); }
+      });
+      $('fxExposed').hidden = !view.SecretExposed || view.AllowHttp || view.SkipCertificate;
+
+      var errors = $('fxErrors'); errors.textContent = '';
+      var warn = function (text, bad) { var e = el('div', text); e.className = 'fxWarn' + (bad ? ' fxBad' : ''); errors.append(e); };
+      [view.ConnectionError, view.SyncError].forEach(function (e) {
+        if (!e) { return; }
+        var skew = Math.abs(e.ClockSkewSeconds || 0);
+        warn(errorText(e.Code) + (skew > 240 ? ' ' + t('skew').replace('{0}', skew) : '') + ' (' + date(e.At) + ')', true);
+      });
+      if (view.RemovalSkipped) { warn(t('removalSkipped')); }
+      if (view.BlockedSeries && view.BlockedSeries.length) { warn(t('blockedSeries').replace('{0}', function () { return view.BlockedSeries.slice(0, 5).join(', ') + (view.BlockedSeries.length > 5 ? '…' : ''); })); }
+      if (!view.PortalSeries && view.State === 'active' && view.Libraries.some(function (l) { return l.Selected && l.Kind !== 'Movies'; })) { warn(t('noSeries')); }
+      if (view.ChangesPaused) { warn(t('changesPaused')); }
+      if (view.Import && view.State === 'active') {
+        var stage = view.Import.Stage === 'sending' && !view.Import.Total ? 'collecting' : view.Import.Stage;
+        warn(t('importTitle') + ' ' + (stage === 'covers' ? fill(t('i_covers'), view.Import.Covers) : fill(t('i_' + stage), view.Import.Sent, view.Import.Total)) + ' ' + t(view.Import.Confirms ? 'importRest' : 'importRestOld'));
+      } else if (view.Running) { warn(t(view.Comparing ? 'comparing' : 'running')); } else if (view.PortalProcessing) { warn(t('processing')); } else if (view.FullSyncNeeded && view.State === 'active') { warn(t(view.Stopped ? 'i_stopped' : 'needed')); }
+
+      if (libsDirty) { return; }
+      var libs = $('fxLibs'); libs.textContent = '';
+      if (!view.Libraries.length) { libs.append(el('p', t('noLibs'))); }
+      view.Libraries.forEach(function (l) {
+        var label = el('label'); label.className = 'checkboxContainer';
+        var box = document.createElement('input', 'emby-checkbox');
+        box.setAttribute('is', 'emby-checkbox'); box.type = 'checkbox'; box.checked = l.Selected; box.value = l.Id;
+        box.addEventListener('change', function () { libsDirty = true; });
+        label.append(box, el('span', l.Name + ' (' + t('k_' + l.Kind) + ')')); libs.append(label);
+        var button = function (key, click) {
+          var b = document.createElement('button', 'emby-button');
+          b.setAttribute('is', 'emby-button'); b.type = 'button'; b.className = 'raised emby-button'; b.textContent = t(key);
+          b.addEventListener('click', click);
+          var holder = el('div'); holder.className = 'fxRow'; holder.append(b); return holder;
+        };
+        if (l.Stats) {
+          var counts = ['Movies', 'Series', 'Episodes'].filter(function (k) { return l.Kind === 'Mixed' || (k === 'Movies') === (l.Kind === 'Movies'); })
+            .concat(['Loose', 'SeriesWithoutId'].filter(function (k) { return l.Stats[k]; }));
+          var stats = el('div', counts.map(function (k) { return t('n_' + k) + ': ' + (l.Stats[k] || 0); }).join(', ')); stats.className = 'fieldDescription'; libs.append(stats);
+          if (l.Selected && l.Stats.Loose) { var loose = el('div', t('looseHelp')); loose.className = 'fxWarn'; libs.append(loose); }
+        }
+        if (l.NeedsSeriesConfirm) {
+          var ask = el('div', t('confirmSeriesHelp')); ask.className = 'fxWarn';
+          ask.append(button('confirmSeries', function () { act('Libraries/' + l.Id + '/ConfirmSeries', null, t('saved')); })); libs.append(ask);
+        }
+        if (!l.BlockedReason) { return; }
+        var note = el('div', t('b_' + l.BlockedReason)); note.className = 'fxWarn'; libs.append(note);
+        if (l.CanConfirmEmpty) {
+          note.append(button('confirmEmpty', function () { if (window.confirm(t('confirmAsk'))) { act('Libraries/' + l.Id + '/ConfirmEmpty', null, t('saved')); } }));
+        }
+      });
+    }
+
+    /** Pusta lista bibliotek: plugin był zajęty przy otwarciu strony, więc prosimy o nią jeszcze raz. */
+    function refresh() { loadLinks(false); var again = view && view.Connected && !view.Libraries.length; return call(again ? 'POST' : 'GET', again ? 'Refresh' : 'Status').then(function (v) { view = v; render(); }, function () { message(t('e_page'), true); }); }
+
+    $('fxLang').addEventListener('click', function () { lang = lang === 'pl' ? 'en' : 'pl'; localStorage.setItem('filmodex-lang', lang); message(''); render(); });
+    $('fxForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      act('Connect', Object.assign(first.body(), { Code: $('fxCode').value, Name: $('fxName').value }), t('connected')).then(function (ok) { if (ok) { $('fxCode').value = ''; present.dirty = false; render(); } });
+    });
+    $('fxAddress').addEventListener('submit', function (e) {
+      e.preventDefault();
+      act('Address', present.body(), t('addressSaved')).then(function (ok) { if (ok) { present.dirty = false; render(); } });
+    });
+    $('fxCheck').addEventListener('click', function () { act('Check'); });
+    $('fxSync').addEventListener('click', function () { act('Sync', null, t('queued')).then(function () { setTimeout(refresh, 1500); }); });
+    $('fxSaveLibs').addEventListener('click', function () {
+      var selected = Array.from(page.querySelectorAll('#fxLibs input:checked')).map(function (b) { return b.value; });
+      libsDirty = false; act('Libraries', { Selected: selected }, t('saved'));
+    });
+    $('fxAccountsAgain').addEventListener('click', function () { accounts = null; loadLinks(true); });
+    $('fxLink').addEventListener('click', function () {
+      var user = $('fxUser'), account = $('fxAccount');
+      if (!user.value || !account.value) { message(t('linkMissing'), true); return; }
+      if (!window.confirm(fill(t('linkAsk'), user.selectedOptions[0].textContent, account.selectedOptions[0].textContent))) { return; }
+      act('Links/Connect', { UserId: user.value, AccountRef: account.value }, t('linked')).then(function () { return loadLinks(true); });
+    });
+    $('fxRotate').addEventListener('click', function () { act('RotateSecret', null, t('rotated')); });
+    $('fxDisconnect').addEventListener('click', function () { if (window.confirm(t('disconnectAsk'))) { act('Disconnect', null, t('gone')); } });
+
+    page.addEventListener('pageshow', function () {
+      libsDirty = present.dirty = false; links = accounts = null; render(); loadLinks(true);
+      act('Refresh').then(function () { clearInterval(timer); timer = setInterval(refresh, 5000); });
+    });
+    page.addEventListener('pagehide', function () { clearInterval(timer); });
+  })();
+  </script>
+</div>
+</body>
+</html>

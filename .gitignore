@@ -1,0 +1,15 @@
+# build output
+bin/
+obj/
+artifacts/
+*.zip
+# local test Jellyfin, generated media, secrets
+.dev/
+*.secret
+.env
+# tools
+.vs/
+.idea/
+.vscode/
+__pycache__/
+*.user

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Filmodex</title>
+  <link rel="stylesheet" href="{{pliki}}/strona.css">
+  <script src="{{pliki}}/wspolne.js" defer></script>
+  <script src="{{pliki}}/{{strona}}.js" defer></script>
+</head>
+<body>
+  <header>
+    <span class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="5"/><path d="M7 5v22M25 5v22M2 12.3h5M2 19.7h5M25 12.3h5M25 19.7h5"/><path class="play" d="M13 11.5v9l7-4.5z"/></svg>
+      Filmodex
+    </span>
+    <button type="button" id="language" class="plain"></button>
+  </header>
+  <main aria-live="polite">
+    <h1 data-t="title"></h1>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section data-view="loading" hidden><p data-t="loading"></p></section>
+<!--TRESC-->
+    <section data-view="failed" hidden><button type="button" id="retry" class="button primary" data-t="retry"></button></section>
+  </main>
+  <noscript><p>Włącz JavaScript, aby użyć tej strony. Enable JavaScript to use this page.</p></noscript>
+</body>
+</html>
