@@ -72,11 +72,11 @@ public sealed partial class SyncEngine : IDisposable
         ApplyConsent();
         if (Connected && Consent.Http is not null)
         {
-            _log.LogWarning("Za zgodą administratora połączenie z portalem nie jest szyfrowane");
+            _log.LogWarning("The connection to the portal is not encrypted, with the administrator's consent");
         }
         else if (Connected && Consent.Certificate is not null)
         {
-            _log.LogWarning("Za zgodą administratora plugin nie sprawdza certyfikatu portalu");
+            _log.LogWarning("The portal certificate is not checked, with the administrator's consent");
         }
 
         if (State.FullSyncNeeded && (State.LastRunBlocked || State.PartialRun))
@@ -320,7 +320,7 @@ public sealed partial class SyncEngine : IDisposable
             _failures = 0;
             _nextStatus = DateTimeOffset.MinValue;
             _pause.Clear();
-            _log.LogInformation("Zarejestrowano instancję w portalu");
+            _log.LogInformation("This server is registered in the portal");
         }
         finally
         {
@@ -369,7 +369,7 @@ public sealed partial class SyncEngine : IDisposable
                 await PollStatusAsync(1, CancellationToken.None).ConfigureAwait(false);
                 saved = true;
                 StartOver(_portalState);
-                _log.LogInformation("Zmieniono adres portalu");
+                _log.LogInformation("The portal address was changed");
             }
             finally
             {
@@ -483,11 +483,11 @@ public sealed partial class SyncEngine : IDisposable
                 }
                 catch (PortalException ex)
                 {
-                    _log.LogWarning("Portal nie przyjął pustej listy bibliotek przy odłączaniu ({Code})", ex.Code);
+                    _log.LogWarning("The portal did not accept the empty library list while disconnecting ({Code})", ex.Code);
                 }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
-                    _log.LogWarning("Portal nie odpowiedział przy odłączaniu");
+                    _log.LogWarning("The portal did not answer while disconnecting");
                 }
             }
 
@@ -632,7 +632,7 @@ public sealed partial class SyncEngine : IDisposable
         _connectionError = null;
         if (_portalState != status.Status)
         {
-            _log.LogInformation("Stan instancji w portalu: {State}", status.Status is "pending" or "active" or "blocked" or "revoked" ? status.Status : "nieznany");
+            _log.LogInformation("The status of this server in the portal: {State}", status.Status is "pending" or "active" or "blocked" or "revoked" ? status.Status : "unknown");
         }
 
         _portalState = status.Status;
@@ -702,7 +702,7 @@ public sealed partial class SyncEngine : IDisposable
             State.Importing = false;
             State.ImportedAt = Now;
             _fullDiff = true;
-            _log.LogInformation("Portal potwierdził przyjęcie pierwszego importu");
+            _log.LogInformation("The portal confirmed that it received the first import");
         }
     }
 
@@ -795,7 +795,7 @@ public sealed partial class SyncEngine : IDisposable
                 break;
         }
 
-        _log.LogWarning("Błąd komunikacji z portalem: {Code}", ex.Code);
+        _log.LogWarning("Portal communication error: {Code}", ex.Code);
     }
 
     /// <summary>Konflikt stanu naprawia pełna synchronizacja, ale najwyżej raz na godzinę.</summary>

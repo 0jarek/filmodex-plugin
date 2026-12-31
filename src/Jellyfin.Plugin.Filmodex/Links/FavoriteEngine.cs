@@ -169,7 +169,7 @@ public sealed partial class FavoriteEngine
                 _sync.RequestStatus();
             }
 
-            _log.LogWarning("Ulubione czekają, błąd portalu: {Code}", ex.Code);
+            _log.LogWarning("Favorites are waiting, portal error: {Code}", ex.Code);
         }
     }
 

@@ -189,7 +189,7 @@ public sealed partial class SyncEngine
             _syncError = new ErrorView(blocked ? "folders_blocked" : "read_errors", Now);
             _store.SaveState();
             _nextRunCheck = Now + _options.RunCheckInterval;
-            _log.LogWarning("Pełna synchronizacja niepełna: portal niczego nie usunie (nieczytelne foldery: {Blocked}, błędy odczytu: {Problems})", blocked, problems);
+            _log.LogWarning("The full sync is incomplete, so the portal removes nothing (unreadable folders: {Blocked}, read errors: {Problems})", blocked, problems);
             await CheckRunAsync(_options.JobWait, ct).ConfigureAwait(false);
             await AfterSyncAsync(ct).ConfigureAwait(false);
             return FullSyncResult.Incomplete;
@@ -206,7 +206,7 @@ public sealed partial class SyncEngine
         _jobs.Clear();
         _store.SaveState();
         _sentItems = _totalItems;
-        _log.LogInformation("Pełna synchronizacja wysłana: {Count} kopii w {Batches} partiach", sent.Count, sequence);
+        _log.LogInformation("Full sync sent: {Count} copies in {Batches} batches", sent.Count, sequence);
         progress.Report(97);
         _nextRunCheck = Now + _options.RunCheckInterval;
         var processed = await CheckRunAsync(_options.JobWait, ct).ConfigureAwait(false);
@@ -453,7 +453,7 @@ public sealed partial class SyncEngine
             _changesWaiting = true;
             State.Outbox = null;
             _store.SaveState();
-            _log.LogInformation("Portal nie obsługuje jeszcze zmian na bieżąco; trafią do niego w pełnej synchronizacji");
+            _log.LogInformation("The portal does not support live changes yet; they will be sent with the full sync");
             return;
         }
         catch (PortalException ex) when (ex.Status == HttpStatusCode.RequestEntityTooLarge && outbox.Upserts.Count + outbox.Removed.Count > 1)
@@ -475,7 +475,7 @@ public sealed partial class SyncEngine
             // Zła treść: zapamiętujemy ją jako odrzuconą, żeby nie wysyłać jej w kółko.
             rejected = true;
             _syncError = new ErrorView(ex.Code, Now);
-            _log.LogWarning("Portal odrzucił partię zmian ({Code}, pozycji: {Count})", ex.Code, outbox.Upserts.Count);
+            _log.LogWarning("The portal rejected a batch of changes ({Code}, items: {Count})", ex.Code, outbox.Upserts.Count);
         }
 
         foreach (var (id, entry) in outbox.Upserts)
@@ -760,7 +760,7 @@ public sealed partial class SyncEngine
 #pragma warning restore CA1031
         {
             // Bez komunikatu wyjątku, bo może zawierać ścieżkę pliku.
-            _log.LogWarning("Nie udało się odczytać pozycji {ItemId} ({Error})", ItemId(candidate), ex.GetType().Name);
+            _log.LogWarning("Could not read item {ItemId} ({Error})", ItemId(candidate), ex.GetType().Name);
             return null;
         }
     }
@@ -883,7 +883,7 @@ public sealed partial class SyncEngine
         State.SkippedCount = skipped;
         _syncError = null;
         _store.SaveState();
-        _log.LogInformation("Portal przetworzył pełną synchronizację (pominięte pozycje: {Skipped}, usuwanie pominięte: {RemovalSkipped})", skipped, State.RemovalSkipped);
+        _log.LogInformation("The portal processed the full sync (skipped items: {Skipped}, removal skipped: {RemovalSkipped})", skipped, State.RemovalSkipped);
         return true;
     }
 
@@ -966,7 +966,7 @@ public sealed partial class SyncEngine
                 {
                     _coversNotBefore = Now + _options.UnsupportedRetry;
                     _missingCovers = [];
-                    _log.LogInformation("Portal nie przyjmuje jeszcze okładek");
+                    _log.LogInformation("The portal does not accept covers yet");
                     return;
                 }
                 catch (PortalException ex) when (ex.Status is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge or HttpStatusCode.UnprocessableEntity or HttpStatusCode.UnsupportedMediaType)
@@ -988,7 +988,7 @@ public sealed partial class SyncEngine
 
     private void HandleRefusedCover(string sha, string code)
     {
-        _log.LogWarning("Portal odrzucił okładkę ({Code})", code);
+        _log.LogWarning("The portal rejected a cover ({Code})", code);
         switch (code)
         {
             case "invalid_cover":

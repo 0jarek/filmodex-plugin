@@ -169,7 +169,7 @@ public sealed partial class SyncEngine
         catch (Exception ex) when (ex is not OperationCanceledException)
 #pragma warning restore CA1031
         {
-            _log.LogWarning("Nie udało się policzyć pozycji w bibliotekach ({Error})", ex.GetType().Name);
+            _log.LogWarning("Could not count the items in the libraries ({Error})", ex.GetType().Name);
         }
     }
 }

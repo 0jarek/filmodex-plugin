@@ -80,7 +80,7 @@ public class ConsentTests
         await rig.Engine.CheckStatusAsync(default);
         await rig.TickAsync();
         Assert.True(rig.Engine.View is { AllowHttp: true, ConnectionError: null });
-        Assert.Single(rig.Log.Lines, l => l.Contains("nie jest szyfrowane", StringComparison.Ordinal));
+        Assert.Single(rig.Log.Lines, l => l.Contains("is not encrypted", StringComparison.Ordinal));
         Assert.DoesNotContain(rig.Log.Lines, l => l.Contains(rig.Store.Secrets.Secret!, StringComparison.Ordinal));
     }
 

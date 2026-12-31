@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/0jarek/filmodex-plugin/main/images/filmodex.png",
     "versions": [
       {
+        "version": "0.10.1.0",
+        "changelog": "- The plugin description and the scheduled task are now in English. On a Jellyfin server set to Polish they are in Polish. The task is now called \"Filmodex: full sync\", and your schedule is kept.\n- Messages in the Jellyfin log are in English.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/0jarek/filmodex-plugin/releases/download/v0.10.1-beta/filmodex-0.10.1.zip",
+        "checksum": "72ef568b1ac1fc2134e4541e7ce59b0d",
+        "timestamp": "2026-12-31T06:58:03Z"
+      },
+      {
         "version": "0.10.0.0",
         "changelog": "First public release. This is a beta: back up Jellyfin before you install it and start with one small library.\n\n- Sends movies and series from selected libraries to your Filmodex portal: titles, covers, resolution, audio and subtitle languages, file size and length.\n- Keeps the portal up to date. Changes usually arrive within a minute, and a daily comparison sends only the differences.\n- Never removes movies from the portal just because a disk is disconnected or a folder cannot be read.\n- Optional account linking: watch history goes to the portal, and favorites work both ways.\n- The first import can be stopped in Jellyfin's scheduled tasks and resumed later.\n- Can be installed and updated from the Jellyfin plugin catalog. Requires Jellyfin 12.4.",
         "targetAbi": "12.4.0.0",

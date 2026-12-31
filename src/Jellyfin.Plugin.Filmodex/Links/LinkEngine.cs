@@ -399,7 +399,7 @@ public sealed partial class LinkEngine
             End(entry);
         }
 
-        _log.LogInformation("Administrator rozłączył konto z portalem");
+        _log.LogInformation("An administrator unlinked an account from the portal");
         try
         {
             await EndAsync(ct).ConfigureAwait(false);
@@ -480,7 +480,7 @@ public sealed partial class LinkEngine
                     case LinkState.Waiting when entry.ExpiresAt + _options.ExpiryMargin < portal.StatusAt:
                     case LinkState.Active when !present && entry.Since < portal.StatusAt:
                         Remove(entry);
-                        _log.LogInformation("Powiązanie konta zakończone w portalu");
+                        _log.LogInformation("An account link was ended in the portal");
                         break;
                     case LinkState.Active when revision > entry.Revision:
                         // Nasz plik jest starszy niż portal, np. z kopii zapasowej: cały stan jeszcze raz.
@@ -591,7 +591,7 @@ public sealed partial class LinkEngine
             (entry.State, entry.Since, entry.ExpiresAt) = (LinkState.Active, Now, null);
             _store.Save();
             RefreshLinked();
-            _log.LogInformation("Konto połączone z portalem");
+            _log.LogInformation("An account was linked to the portal");
         }
     }
 
@@ -720,7 +720,7 @@ public sealed partial class LinkEngine
             _sync.RequestStatus();
         }
 
-        _log.LogWarning("Historia oglądania czeka, błąd portalu: {Code}", ex.Code);
+        _log.LogWarning("Watch history is waiting, portal error: {Code}", ex.Code);
     }
 
     private TimeSpan Backoff(int failures)

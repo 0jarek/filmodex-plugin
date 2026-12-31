@@ -240,7 +240,7 @@ public sealed partial class LinkEngine
                     Remove(work.Entry);
                 }
 
-                _log.LogInformation("Powiązanie konta zakończone w portalu");
+                _log.LogInformation("An account link was ended in the portal");
                 return;
             }
             catch (PortalException ex) when (ex.Status == HttpStatusCode.NotFound)

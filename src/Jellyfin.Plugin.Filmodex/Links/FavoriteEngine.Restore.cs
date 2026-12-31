@@ -69,7 +69,7 @@ public sealed partial class FavoriteEngine
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            _log.LogWarning("Odczyt ulubionego nie powiódł się: {Error}", ex.GetType().Name);
+            _log.LogWarning("Could not read a favorite: {Error}", ex.GetType().Name);
         }
 
         bool lost;
@@ -87,7 +87,7 @@ public sealed partial class FavoriteEngine
             {
                 if (state is not null && open.Tries > 0)
                 {
-                    _log.LogInformation("Przywrócono stan zapisany w tej samej chwili co ulubione");
+                    _log.LogInformation("Restored the playback state that was saved at the same moment as a favorite");
                 }
 
                 _open.Remove((open.UserId, open.Id));
@@ -96,7 +96,7 @@ public sealed partial class FavoriteEngine
 
             if (open.Tries++ >= RestoreTries)
             {
-                _log.LogWarning("Nie udało się przywrócić stanu zapisanego w tej samej chwili co ulubione, prób: {Tries}", RestoreTries);
+                _log.LogWarning("Could not restore the playback state that was saved at the same moment as a favorite, attempts: {Tries}", RestoreTries);
                 _open.Remove((open.UserId, open.Id));
                 return;
             }

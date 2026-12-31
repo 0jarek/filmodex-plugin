@@ -77,7 +77,7 @@ class Env:
         self.install(old)
 
     def install(self, old=""):
-        """Jak w instrukcji: jeden folder na wersję, stary znika."""
+        """Wkłada plugin do Jellyfina przed testem: jeden folder na wersję, stary znika."""
         plugins = self.dir / "config/plugins"
         for folder in plugins.glob("Filmodex_*"):
             shutil.rmtree(folder)

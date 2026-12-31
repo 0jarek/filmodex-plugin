@@ -2,7 +2,7 @@
 
 *English version: [../DEVELOPMENT.md](../DEVELOPMENT.md)*
 
-Komentarze w kodzie, nazwy testów i ich wyniki są po polsku.
+Komentarze w kodzie, nazwy testów i ich wyniki są po polsku. Do dziennika Jellyfina plugin pisze po angielsku.
 
 ## Budowanie
 
@@ -33,7 +33,7 @@ Nie pakuj pliku ponownie: Jellyfin porównuje jego MD5 z tym w `manifest.json`. 
 python3 tools/release.py --check
 ```
 
-Wersja 0.10.0 powstała z SDK 10.0.116. Inne SDK może dać inny plik.
+Wersje 0.10.0 i 0.10.1 powstały z SDK 10.0.116. Inne SDK może dać inny plik.
 
 ## Testy
 
@@ -71,10 +71,11 @@ python3 tests/uruchom.py jednostkowe strona
 | `ulubione` | Ulubione w obie strony, konflikty, brak dostępu, zniknięcie pliku, czas zatrzymania Jellyfina |
 | `ulubione-wyscig` | 400 zmian ulubionych dokładnie w trakcie zapisywania pozycji oglądania |
 | `aktualizacja`, `aktualizacja-020` … `aktualizacja-092` | Przejście z wersji starszych niż pierwsze publiczne wydanie. Grupa jest pomijana, gdy w `artifacts/` nie ma starego ZIP-a. |
+| `aktualizacja-0100` | Przejście z 0.10.0 z katalogu: harmonogram zostaje, a nazwy zależą od języka serwera. Wymaga `artifacts/filmodex-0.10.0.zip` ze strony wydań. |
 | `historia-duzo` | Pierwsze pobranie 5500 pozycji. Tylko na życzenie. |
 | `portal` | Plugin z prawdziwym portalem, w osobnej kopii z własną bazą. Tylko na życzenie. Wymaga ZIP-a wersji 0.6.0, obrazów Dockera z portalem i zmiennej `FILMODEX_PORTAL_DIR` z folderem źródeł portalu. |
 
-Testy używają kontenerów `filmodex-e2e-*` i portów 18110–18144, 18210–18244 i 18310–18344, tylko lokalnie. Kontenery znikają po teście. Dane testowe są w `.dev/`, poza Gitem.
+Testy używają kontenerów `filmodex-e2e-*` i portów 18110–18145, 18210–18245 i 18310–18345, tylko lokalnie. Kontenery znikają po teście. Dane testowe są w `.dev/`, poza Gitem.
 
 ## Duża biblioteka
 

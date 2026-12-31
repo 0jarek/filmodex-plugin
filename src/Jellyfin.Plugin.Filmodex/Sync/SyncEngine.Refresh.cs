@@ -54,7 +54,7 @@ public sealed partial class SyncEngine
 
         if (result.Count > 0)
         {
-            _log.LogInformation("Portal prosi o ponowne przysłanie {Count} pozycji", result.Count);
+            _log.LogInformation("The portal asks to send {Count} items again", result.Count);
         }
 
         return result;

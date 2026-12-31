@@ -66,7 +66,7 @@ public sealed class FavoriteWorker(FavoriteEngine engine, IUserDataManager data,
 #pragma warning restore CA1031
             {
                 // Sam typ: komunikat może zawierać dane użytkownika albo ścieżkę.
-                log.LogError("Błąd ulubionych: {Error}", ex.GetType().Name);
+                log.LogError("Favorites error: {Error}", ex.GetType().Name);
                 await Task.Delay(TimeSpan.FromMinutes(1), ct).ConfigureAwait(false);
             }
         }
@@ -91,7 +91,7 @@ public sealed class FavoriteWorker(FavoriteEngine engine, IUserDataManager data,
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            log.LogError("Błąd ulubionych: {Error}", ex.GetType().Name);
+            log.LogError("Favorites error: {Error}", ex.GetType().Name);
         }
     }
 }

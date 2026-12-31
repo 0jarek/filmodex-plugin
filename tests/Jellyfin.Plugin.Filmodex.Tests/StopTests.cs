@@ -19,6 +19,8 @@ public class StopTests
         ConflictInterval = TimeSpan.Zero
     };
 
+    private static readonly ServerLanguage English = new(() => null);
+
     private sealed class Lifetime : IHostApplicationLifetime
     {
         public CancellationTokenSource Stopping { get; } = new();
@@ -66,7 +68,7 @@ public class StopTests
 
             stop.Cancel();
         };
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new FullSyncTask(rig.Engine, lifetime).ExecuteAsync(new Progress<double>(), stop.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new FullSyncTask(rig.Engine, lifetime, English).ExecuteAsync(new Progress<double>(), stop.Token));
         rig.Catalog.OnRead = null;
     }
 
@@ -174,7 +176,7 @@ public class StopTests
         await rig.SelectAllAsync();
         rig.Portal.Faults.Add(new Fault("PUT", "/covers/", "delay_ms", 200, Times: 100));
         using var stop = new CancellationTokenSource();
-        var run = new FullSyncTask(rig.Engine, new Lifetime()).ExecuteAsync(new Progress<double>(), stop.Token);
+        var run = new FullSyncTask(rig.Engine, new Lifetime(), English).ExecuteAsync(new Progress<double>(), stop.Token);
         while (rig.Sent("/covers/", "PUT").Count == 0)
         {
             await Task.Delay(5);
@@ -204,7 +206,7 @@ public class StopTests
         var step = rig.Engine.CheckStatusAsync(default);
         await Task.Delay(50);
         using var stop = new CancellationTokenSource();
-        var run = new FullSyncTask(rig.Engine, new Lifetime()).ExecuteAsync(new Progress<double>(), stop.Token);
+        var run = new FullSyncTask(rig.Engine, new Lifetime(), English).ExecuteAsync(new Progress<double>(), stop.Token);
         await stop.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
         await step;
@@ -289,7 +291,7 @@ public class StopTests
         var requests = rig.FullRequests;
         using var stop = new CancellationTokenSource();
         rig.Portal.Faults.Add(new Fault("POST", "/sync/compare", "delay_ms", 300));
-        var run = new FullSyncTask(rig.Engine, new Lifetime()).ExecuteAsync(new Progress<double>(), stop.Token);
+        var run = new FullSyncTask(rig.Engine, new Lifetime(), English).ExecuteAsync(new Progress<double>(), stop.Token);
         stop.CancelAfter(100);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
         await TicksAsync(rig);

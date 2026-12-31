@@ -90,7 +90,7 @@ Stare pozycje znikają dopiero po odebraniu całej listy, więc przerwanie nicze
 | Co | Kiedy | Czy można zmienić |
 |---|---|---|
 | Zmiany w bibliotece | Od razu, zwykle w ciągu minuty | Nie trzeba |
-| Porównanie z portalem | Codziennie o 4:00 | Tak, w zadaniu, które nazywa się nadal „pełna synchronizacja”: **Kokpit → Harmonogram zadań → Filmodex: pełna synchronizacja**. Można zmienić godzinę, dodać kolejne terminy albo ustawić odstęp |
+| Porównanie z portalem | Codziennie o 4:00 | Tak, w zadaniu **Kokpit → Harmonogram zadań → Filmodex: pełna synchronizacja**. Można zmienić godzinę, dodać kolejne terminy albo ustawić odstęp |
 | Pełna lista | Przycisk **Pełna synchronizacja teraz** albo prośba portalu | - |
 | Sprawdzenie połączenia i próśb z portalu | Co 15 minut | Nie |
 | Historia oglądania połączonych osób | Kilkanaście sekund po zmianie, a całość raz dziennie | Nie |

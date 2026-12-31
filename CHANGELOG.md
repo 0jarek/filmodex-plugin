@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1-beta
+
+- The plugin description and the scheduled task are now in English. On a Jellyfin server set to Polish they are in Polish. The task is now called "Filmodex: full sync", and your schedule is kept.
+- Messages in the Jellyfin log are in English.
+
 ## 0.10.0-beta
 
 First public release. This is a beta: back up Jellyfin before you install it and start with one small library.

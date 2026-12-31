@@ -2,7 +2,7 @@
 
 *Wersja polska: [pl/DEVELOPMENT.md](pl/DEVELOPMENT.md)*
 
-Code comments, test names and test output are in Polish.
+Code comments, test names and test output are in Polish. The plugin writes to the Jellyfin log in English.
 
 ## Building
 
@@ -33,7 +33,7 @@ Do not pack the file again: Jellyfin compares its MD5 with the one in `manifest.
 python3 tools/release.py --check
 ```
 
-Version 0.10.0 was built with SDK 10.0.116. Another SDK may give a different file.
+Versions 0.10.0 and 0.10.1 were built with SDK 10.0.116. Another SDK may give a different file.
 
 ## Tests
 
@@ -71,10 +71,11 @@ python3 tests/uruchom.py jednostkowe strona
 | `ulubione` | Favorites both ways, conflicts, no access, a missing file, the time Jellyfin takes to stop |
 | `ulubione-wyscig` | 400 changes of favorites exactly while the playback position is being saved |
 | `aktualizacja`, `aktualizacja-020` … `aktualizacja-092` | Updating from versions older than the first public release. A group is skipped when `artifacts/` does not have the old ZIP. |
+| `aktualizacja-0100` | Updating from 0.10.0 from the catalog: the schedule is kept, and names follow the server language. Needs `artifacts/filmodex-0.10.0.zip` from the releases page. |
 | `historia-duzo` | Fetching 5500 items for the first time. Only when named. |
 | `portal` | The plugin with a real portal in a separate copy with its own database. Only when named. Needs the ZIP of version 0.6.0, the portal's Docker images and the `FILMODEX_PORTAL_DIR` variable with the folder of the portal's source. |
 
-The tests use containers named `filmodex-e2e-*` and ports 18110–18144, 18210–18244 and 18310–18344, only locally. The containers are removed after the test. Test data is in `.dev/`, outside Git.
+The tests use containers named `filmodex-e2e-*` and ports 18110–18145, 18210–18245 and 18310–18345, only locally. The containers are removed after the test. Test data is in `.dev/`, outside Git.
 
 ## Large library
 

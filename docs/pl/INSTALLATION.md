@@ -2,7 +2,7 @@
 
 *English version: [../INSTALLATION.md](../INSTALLATION.md)*
 
-Plugin instalujesz w przeglądarce, z katalogu wtyczek Jellyfina. Tak był sprawdzany z Jellyfinem **12.4** w Dockerze na Linuksie.
+Wszystko robisz w przeglądarce, w Jellyfinie i w portalu. Tak plugin był sprawdzany z Jellyfinem **12.4**.
 
 Potrzebujesz:
 
@@ -10,7 +10,7 @@ Potrzebujesz:
 - działającego [portalu Filmodex](https://github.com/0jarek/filmodex-portal),
 - adresu portalu i jednorazowego kodu od głównego administratora portalu. Kod działa 24 godziny. Jak go utworzyć, opisuje [instrukcja portalu](https://github.com/0jarek/filmodex-portal/blob/main/docs/pl/ADMINISTRATOR.md#podłączenie-serwera-jellyfin).
 
-To wersja beta. Przed instalacją zrób kopię zapasową folderu konfiguracji Jellyfina.
+To wersja beta. Przed instalacją zrób kopię w **Kokpit → Kopie zapasowe**.
 
 ## 1. Dodaj repozytorium
 
@@ -32,7 +32,7 @@ https://raw.githubusercontent.com/0jarek/filmodex-plugin/main/manifest.json
 
 W **Kokpit → Wtyczki → Zainstalowano** powinien być teraz Filmodex.
 
-Jeśli pluginu nie ma na liście, sprawdź adres repozytorium i to, czy Jellyfin ma dostęp do Internetu.
+Jeśli pluginu nie ma na liście, sprawdź adres repozytorium i to, czy Jellyfin ma dostęp do Internetu. Plugin wymaga Jellyfina 12.4.
 
 ## 3. Połącz z portalem
 
@@ -65,57 +65,4 @@ Jellyfin szuka nowych wersji przy starcie i raz dziennie, i sam je pobiera. Nowa
 2. W **Kokpit → Wtyczki → Filmodex** kliknij **Odinstaluj**.
 3. Uruchom Jellyfina ponownie.
 
-Dane połączenia zostają w Jellyfinie na wypadek ponownej instalacji.
-
-## Nazwa kontenera i folder konfiguracji
-
-Są potrzebne tylko do komend w terminalu: przy kopii zapasowej, czytaniu dziennika i własnym certyfikacie. Jeśli pojawi się „Permission denied”, poprzedź komendę słowem `sudo`.
-
-Lista kontenerów:
-
-```bash
-docker ps --format '{{.Names}}  {{.Image}}'
-```
-
-Wpisz nazwę swojego kontenera zamiast `jellyfin`:
-
-```bash
-KONTENER=jellyfin
-docker inspect "$KONTENER" --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'
-```
-
-Znajdź wiersz kończący się na `-> /config`. Ścieżka po lewej to folder konfiguracji. Wpisz ją tutaj:
-
-```bash
-KONFIG=/srv/jellyfin/config
-```
-
-Terminal pamięta obie wartości tylko do zamknięcia. W nowym oknie wpisz je ponownie.
-
-## Certyfikat wystawiony samemu sobie
-
-Zamiast wyłączać sprawdzanie certyfikatu, dodaj go do zaufanych w Jellyfinie. To bezpieczniejsze: plugin dalej sprawdza, czy rozmawia z Twoim portalem, i nie potrzebuje żadnej zgody.
-
-1. Weź od administratora portalu plik certyfikatu, np. `portal.crt`. To plik tekstowy, który zaczyna się od `-----BEGIN CERTIFICATE-----`. **Nie bierz klucza prywatnego.**
-2. Ustaw `KONFIG` tak, jak opisano [wyżej](#nazwa-kontenera-i-folder-konfiguracji). W folderze z certyfikatem wpisz:
-
-```bash
-mkdir -p "$KONFIG/zaufane"
-cp portal.crt "$KONFIG/zaufane/portal.crt"
-chown -R --reference="$KONFIG" "$KONFIG/zaufane"
-```
-
-3. Dodaj kontenerowi Jellyfina zmienną środowiskową. W pliku Compose, przy Jellyfinie:
-
-```yaml
-    environment:
-      SSL_CERT_DIR: /etc/ssl/certs:/config/zaufane
-```
-
-4. Zapisz plik i w jego folderze wpisz `docker compose up -d`. Sam restart kontenera nie wystarczy.
-5. W ustawieniach pluginu wpisz adres `https://` bez zaznaczania zgody. Jeśli była zaznaczona, odznacz ją, kliknij **Zapisz adres**, a potem **Zmień sekret**.
-
-- Adres w pluginie musi być wpisany w certyfikacie, a certyfikat nie może być przeterminowany.
-- Po wymianie certyfikatu portalu podmień też ten plik i uruchom Jellyfina ponownie.
-- `/etc/ssl/certs` musi zostać w tej zmiennej. Bez niego Jellyfin może stracić połączenie z innymi stronami, np. z TMDB.
-- Temu certyfikatowi zaufa cały Jellyfin, nie tylko plugin.
+**Odłącz od portalu** kasuje też sekret połączenia. Wybór bibliotek i pozostałe dane pluginu zostają w Jellyfinie na wypadek ponownej instalacji.

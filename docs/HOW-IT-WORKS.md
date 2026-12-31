@@ -90,7 +90,7 @@ Old items disappear only after the whole list has arrived, so an interruption do
 | What | When | Can it be changed |
 |---|---|---|
 | Library changes | At once, usually within a minute | No need |
-| Comparison with the portal | Every day at 4:00 | Yes, in the Jellyfin **Dashboard → Scheduled Tasks**, in the task that still has the Polish name **Filmodex: pełna synchronizacja**: change the hour, add more times or set an interval |
+| Comparison with the portal | Every day at 4:00 | Yes, in the Jellyfin **Dashboard → Scheduled Tasks**, in the task **Filmodex: full sync**: change the hour, add more times or set an interval |
 | Full list | The **Run full sync now** button or a request from the portal | - |
 | Checking the connection and requests from the portal | Every 15 minutes | No |
 | Watch history of linked people | Several seconds after a change, everything once a day | No |

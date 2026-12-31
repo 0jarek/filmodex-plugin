@@ -4,15 +4,13 @@
 
 Ustawienia są w **Kokpit → Wtyczki → Filmodex → Ustawienia**. Widzi je tylko administrator Jellyfina. Przycisk w prawym górnym rogu przełącza język polski i angielski.
 
-Komendy poniżej używają wartości `KONTENER` i `KONFIG`. Jak je ustawić, opisuje [INSTALLATION.md](INSTALLATION.md#nazwa-kontenera-i-folder-konfiguracji).
-
 ## Co robi sam
 
 To samo na diagramach: [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 
 - **Zmiany w bibliotece** wysyła zwykle w ciągu minuty. Podczas skanu biblioteki czeka na jego koniec.
 - **Na prośbę portalu** wysyła wskazane tytuły jeszcze raz. Odczytuje je od nowa z Jellyfina, bez skanu biblioteki. Dzieje się to przy najbliższym sprawdzeniu połączenia, czyli w ciągu 15 minut. Żeby nie czekać, kliknij **Sprawdź połączenie**. Ten sam tytuł wysyła na prośbę nie częściej niż co 15 minut.
-- **Porównanie z portalem** wykonuje codziennie o 4:00 według zegara kontenera i wysyła tylko różnice. Godzinę zmienisz w **Kokpit → Harmonogram zadań**, w zadaniu **Filmodex: pełna synchronizacja**. Tam też widać postęp i można je przerwać. Po przerwaniu plugin czeka do następnego terminu, najdłużej dobę, także po ponownym uruchomieniu Jellyfina. Wcześniej ruszy, gdy klikniesz **Pełna synchronizacja teraz** albo gdy portal poprosi o pełną listę. W trakcie pierwszego importu czekają też okładki. Starszy portal nie umie porównywać, więc dostaje wtedy całą listę.
+- **Porównanie z portalem** wykonuje codziennie o 4:00 według zegara serwera i wysyła tylko różnice. Godzinę zmienisz w **Kokpit → Harmonogram zadań**, w zadaniu **Filmodex: pełna synchronizacja**. Gdy serwer Jellyfin nie jest ustawiony po polsku, nazywa się ono **Filmodex: full sync**. Tam też widać postęp i można je przerwać. Po przerwaniu plugin czeka do następnego terminu, najdłużej dobę, także po ponownym uruchomieniu Jellyfina. Wcześniej ruszy, gdy klikniesz **Pełna synchronizacja teraz** albo gdy portal poprosi o pełną listę. W trakcie pierwszego importu czekają też okładki. Starszy portal nie umie porównywać, więc dostaje wtedy całą listę.
 - **Gdy portal nie działa**, zapamiętuje zmiany i ponawia wysyłkę coraz rzadziej, najwyżej co 30 minut. Pierwszy udany kontakt kończy to czekanie, więc po powrocie portalu wystarczy kliknąć **Sprawdź połączenie**. Dłużej trwa tylko przerwa, o którą prosi portal, i przerwa po odmowie. Jellyfin działa wtedy normalnie.
 - **Stan połączenia** sprawdza co 15 minut.
 - **Po odtworzeniu portalu z kopii zapasowej** sam porównuje listę i wysyła różnice, a do starszego portalu całą listę.
@@ -52,7 +50,7 @@ Import odbywa się raz. Późniejsze pełne synchronizacje niczego nie wstrzymuj
 | Wysyłaj też seriale | Widoczne przy bibliotece mieszanej, która dotąd wysyłała same filmy |
 | Połączone konta | Osoby, których historię oglądania widzi portal. Sekcja jest widoczna tylko wtedy, gdy portal obsługuje łączenie kont. |
 | Adres portalu | Zmienia adres bez nowego kodu. Pod adresem są zgody na słabsze połączenie ([opis](#adres-portalu-i-słabsze-połączenie)). |
-| Zmień sekret | Wymienia tajny klucz połączenia. Zrób to, jeśli ktoś mógł zobaczyć pliki pluginu lub ich kopię. |
+| Zmień sekret | Wymienia tajny klucz połączenia. Zrób to, jeśli ktoś mógł go poznać. |
 | Odłącz od portalu | Ukrywa filmy i seriale tego serwera i usuwa połączenie. Powrót wymaga nowego kodu. |
 
 ## Adres portalu i słabsze połączenie
@@ -66,7 +64,7 @@ Najlepszy jest adres `https://` z zaufanym certyfikatem. Dwie zgody pozwalają n
 | Znam ryzyko, używaj nieszyfrowanego połączenia (http://) | Przy adresie `http://` innym niż `localhost` | Kto ma dostęp do sieci między Jellyfinem a portalem, odczyta wszystko, co wysyła plugin: listę filmów i seriali, historię oglądania i ulubione połączonych osób. Przy łączeniu i zmianie sekretu odczyta też sekret i może podszyć się pod ten serwer. Może też zmieniać odpowiedzi portalu, a przez nie ulubione połączonych osób. |
 | Znam ryzyko, nie sprawdzaj certyfikatu portalu | Przy adresie `https://` | To samo, jeśli ktoś w tej sieci podstawi się w miejsce portalu. Plugin tego nie zauważy. |
 
-- Przy certyfikacie wystawionym samemu sobie bezpieczniej [dodać go do zaufanych](INSTALLATION.md#certyfikat-wystawiony-samemu-sobie). Zgoda nie jest wtedy potrzebna.
+- Bezpieczniej jest dać portalowi zaufany certyfikat. Zgoda nie jest wtedy potrzebna.
 - Zgoda dotyczy tylko tego adresu. Inny host, port albo zmiana `http` na `https` ją kasuje.
 - Dopóki zgoda działa, na górze strony jest ostrzeżenie, a w logu wpis po każdym starcie Jellyfina.
 - Odznacz zgodę i zapisz, żeby ją cofnąć. Plugin od razu przestaje wysyłać, dopóki adres nie jest bezpieczny. Biblioteki i kopie w portalu zostają.
@@ -164,37 +162,21 @@ Tytuł zależy od Jellyfina. Gdy biblioteka nie pobiera metadanych, tytułem byw
 
 ## Kopia zapasowa
 
-Najważniejszy jest folder `data/filmodex`. Zawiera sekret połączenia, klucz, z którego powstają identyfikatory kopii, oraz powiązania kont z historią i ulubionymi wysłanymi do portalu. **Traktuj kopię jak hasło.**
+Kopia robiona przez Jellyfina (**Kokpit → Kopie zapasowe**) nie obejmuje danych pluginu: połączenia z portalem, wyboru bibliotek i połączonych kont. Odtworzenie jej na tym samym serwerze zostawia te dane bez zmian.
 
-```bash
-docker stop "$KONTENER"
-(umask 077; tar -czf filmodex-kopia.tar.gz -C "$KONFIG/data" filmodex)
-docker start "$KONTENER"
-```
+Gdy dane przepadną, na przykład po przeniesieniu Jellyfina na nowy serwer:
 
-Odtworzenie. Obecny folder nie jest kasowany, tylko dostaje nazwę `filmodex-stary`:
-
-```bash
-docker stop "$KONTENER"
-mv "$KONFIG/data/filmodex" "$KONFIG/data/filmodex-stary"
-tar -xzf filmodex-kopia.tar.gz -C "$KONFIG/data"
-chown -R --reference="$KONFIG" "$KONFIG/data/filmodex"
-docker start "$KONTENER"
-```
-
-Jeśli folderu `data/filmodex` już nie ma, pomiń wiersz z `mv`. Gdy wszystko działa, usuń `filmodex-stary`, bo też zawiera sekret.
-
-- **Starsza kopia** nie szkodzi: plugin sam wyrówna listę z portalem i wyśle historię oraz ulubione jeszcze raz. Osoby połączone po zrobieniu kopii zobaczysz jako „Połącz ponownie”.
-- **Nowy Jellyfin ze starym folderem `filmodex`** ma nowe konta, więc stare powiązania się kończą i trzeba połączyć je od nowa.
-- **Kopia sprzed zmiany sekretu** nie połączy się. Poproś głównego administratora portalu o **Kod ponownego podłączenia** dla tego samego serwera.
-- **Bez kopii** trzeba połączyć serwer takim samym kodem i wybrać biblioteki od nowa. Zmienią się wszystkie identyfikatory, a pełna synchronizacja zastąpi stare kopie nowymi.
+1. Zainstaluj plugin ponownie.
+2. Poproś głównego administratora portalu o **Kod ponownego podłączenia** dla tego samego serwera i połącz się nim.
+3. Wybierz biblioteki od nowa. Pełna synchronizacja zastąpi stare kopie w portalu nowymi.
+4. Użytkownicy łączą swoje konta ponownie.
 
 ## Typowe problemy
 
 | Objaw | Co zrobić |
 |---|---|
 | Kod jest nieprawidłowy, zużyty albo wygasł | Poproś o nowy. Każdy działa raz i tylko 24 godziny. |
-| Certyfikat portalu jest nieprawidłowy | Sprawdź adres i certyfikat portalu. Certyfikat wystawiony samemu sobie [dodaj do zaufanych](INSTALLATION.md#certyfikat-wystawiony-samemu-sobie) albo [zaznacz zgodę](#adres-portalu-i-słabsze-połączenie). |
+| Certyfikat portalu jest nieprawidłowy | Sprawdź adres i certyfikat portalu. Przy certyfikacie wystawionym samemu sobie możesz [zaznaczyć zgodę](#adres-portalu-i-słabsze-połączenie). |
 | Ten adres nie jest szyfrowany | Plugin niczego nie wysyła. Wpisz adres `https://` albo [zaznacz zgodę](#adres-portalu-i-słabsze-połączenie). |
 | Portal przekierowuje pod inny adres | Wpisz docelowy adres, ten widoczny w przeglądarce po wejściu na portal. |
 | Portal nie rozpoznał podpisu, różnica czasu | Ustaw właściwy czas na serwerze. Dopuszczalna różnica to 5 minut. |
@@ -210,11 +192,7 @@ Jeśli folderu `data/filmodex` już nie ma, pomiń wiersz z `mv`. Gdy wszystko d
 | Film ma w portalu dziwny tytuł, np. nazwę folderu | W Jellyfinie odśwież jego metadane. Poprawka trafi do portalu sama. |
 | Brak okładki | Obraz jest uszkodzony, ma bok krótszy niż 50 pikseli albo jest ogromny (ponad 100 MiB lub 150 megapikseli). Wymień go w Jellyfinie. |
 
-Ostatnie komunikaty pluginu:
-
-```bash
-docker logs "$KONTENER" 2>&1 | grep Filmodex | tail -n 30
-```
+Komunikaty pluginu są w **Kokpit → Dziennik zdarzeń**, w wierszach z `Filmodex`. Są zawsze po angielsku.
 
 Log pluginu nie zawiera sekretów, tytułów, ścieżek plików ani nazw użytkowników, więc możesz go komuś wysłać.
 

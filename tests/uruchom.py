@@ -10,9 +10,9 @@ from pathlib import Path
 sys.excepthook = sys.__excepthook__  # błąd ma być w terminalu, a nie w raporcie Ubuntu
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUPS = ["pelny", "awarie", "duch", "edycje", "seriale", "aktualizacja", "aktualizacja-020", "aktualizacja-030", "aktualizacja-040", "aktualizacja-050", "aktualizacja-060", "aktualizacja-070", "aktualizacja-092", "katalog", "porownanie", "nazwy", "strona", "zgody", "historia", "konta", "kopia", "zatrzymanie", "import", "import-niepelny", "ulubione", "ulubione-wyscig"]
+GROUPS = ["pelny", "awarie", "duch", "edycje", "seriale", "aktualizacja", "aktualizacja-020", "aktualizacja-030", "aktualizacja-040", "aktualizacja-050", "aktualizacja-060", "aktualizacja-070", "aktualizacja-092", "aktualizacja-0100", "katalog", "porownanie", "nazwy", "strona", "zgody", "historia", "konta", "kopia", "zatrzymanie", "import", "import-niepelny", "ulubione", "ulubione-wyscig"]
 
-OLD = {"aktualizacja": "0.1.2", "portal": "0.6.0"} | {g: "0." + ".".join(g[-2:]) for g in GROUPS if g.startswith("aktualizacja-")}
+OLD = {"aktualizacja": "0.1.2", "portal": "0.6.0"} | {g: "0." + ".".join(g[-2:]) for g in GROUPS if g.startswith("aktualizacja-")} | {"aktualizacja-0100": "0.10.0"}
 
 
 def run(*args):
@@ -27,7 +27,7 @@ run("dotnet", "build", "tests/Filmodex.Atrapa", "-c", "Release", "-o", ".dev/atr
 jobs = {"jednostkowe": ["dotnet", "test", "tests/Jellyfin.Plugin.Filmodex.Tests", "--nologo", "-v", "q"]}
 jobs |= {g: [sys.executable, "-u", "tests/e2e/testy.py", g] for g in GROUPS + [g for g in ("historia-duzo", "portal") if g in sys.argv]}
 jobs = {k: v for k, v in jobs.items() if not sys.argv[1:] or k in sys.argv[1:]}
-if {"katalog", "aktualizacja-092"} & jobs.keys():
+if {"katalog", "aktualizacja-092", "aktualizacja-0100"} & jobs.keys():
     run(sys.executable, "tools/release.py", "--check")
 for name, version in OLD.items():
     if name in jobs and not (ROOT / f"artifacts/filmodex-{version}.zip").exists():

@@ -30,7 +30,7 @@ def zgody(e):
         check(e.status()["SkipCertificate"] and e.status()["SecretExposed"], "zgoda na certyfikat działa, sekret czeka na wymianę")
 
         print("restart: jeden wpis w logu")
-        line = "Za zgodą administratora plugin nie sprawdza certyfikatu portalu"
+        line = "The portal certificate is not checked, with the administrator's consent"
         before = e.logs().count(line)
         e.restart(); wait("plugin po restarcie", lambda: e.status()["State"] == "active")
         check(e.logs().count(line) == before + 1, "ostrzeżenie w logu raz na start")

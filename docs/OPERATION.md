@@ -4,15 +4,13 @@
 
 The settings are in **Dashboard → Plugins → Filmodex → Settings**. Only a Jellyfin administrator can see them. The button in the top right corner switches between Polish and English.
 
-The commands below use the `CONTAINER` and `CONFIG` values. [INSTALLATION.md](INSTALLATION.md#the-container-name-and-the-configuration-folder) describes how to set them.
-
 ## What it does by itself
 
 The same in diagrams: [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 
 - **Library changes** are usually sent within a minute. During a library scan the plugin waits for the scan to finish.
 - **When the portal asks for it**, the plugin sends the requested titles again. It reads them again from Jellyfin, without a library scan. This happens at the next connection check, within 15 minutes. If you do not want to wait, click **Check connection**. The same title is sent on request at most once every 15 minutes.
-- **The comparison with the portal** runs every day at 4:00 by the container's clock and sends only the differences. You can change the time in **Dashboard → Scheduled Tasks**, where the task has the Polish name **Filmodex: pełna synchronizacja**. You can also see its progress and stop it there. If you stop it, the plugin waits for the next scheduled time, for a day at most, also after Jellyfin is restarted. It starts earlier when you click **Run full sync now** or when the portal asks for the full list. During the first import the covers wait too. An older portal cannot compare, so it gets the whole list then.
+- **The comparison with the portal** runs every day at 4:00 by the server's clock and sends only the differences. You can change the time in **Dashboard → Scheduled Tasks**, in the task **Filmodex: full sync**. On a Jellyfin server set to Polish it is called **Filmodex: pełna synchronizacja**. You can also see its progress and stop it there. If you stop it, the plugin waits for the next scheduled time, for a day at most, also after Jellyfin is restarted. It starts earlier when you click **Run full sync now** or when the portal asks for the full list. During the first import the covers wait too. An older portal cannot compare, so it gets the whole list then.
 - **When the portal is not working**, the plugin remembers the changes and tries again less and less often, but at least every 30 minutes. The first successful contact ends this wait, so when the portal is back, just click **Check connection**. Only a pause that the portal asks for and a pause after a refusal last longer. Jellyfin works normally during that time.
 - **The connection status** is checked every 15 minutes.
 - **After the portal is restored from a backup**, the plugin compares the list by itself and sends the differences, or the whole list to an older portal.
@@ -52,7 +50,7 @@ The import happens once. Later full syncs do not hold anything back.
 | Send series too | Shown for a mixed library that so far sent only movies |
 | Linked accounts | People whose watch history the portal can see. The section appears only when the portal supports linking accounts. |
 | Portal address | Changes the address without a new code. The consents to a weaker connection are below the address ([description](#portal-address-and-weaker-connections)). |
-| Change secret | Replaces the secret key of the connection. Do this if someone may have seen the plugin's files or their backup. |
+| Change secret | Replaces the secret key of the connection. Do this if someone may have learned it. |
 | Disconnect from portal | Hides this server's movies and series and removes the connection. Coming back requires a new code. |
 
 ## Portal address and weaker connections
@@ -66,7 +64,7 @@ An `https://` address with a trusted certificate is best. Two consents allow les
 | I understand the risk, use an unencrypted connection (http://) | With an `http://` address other than `localhost` | Anyone with access to the network between Jellyfin and the portal can read everything the plugin sends: the list of movies and series, and the watch history and favorites of linked people. When you connect or change the secret, they can also read the secret and impersonate this server. They can also change the portal's answers, and through them the favorites of linked people. |
 | I understand the risk, do not verify the portal's certificate | With an `https://` address | The same, if someone in that network puts themselves in place of the portal. The plugin will not notice. |
 
-- With a self-signed certificate it is safer to [add it to the trusted ones](INSTALLATION.md#a-self-signed-certificate). Then no consent is needed.
+- It is safer to give the portal a trusted certificate. Then no consent is needed.
 - A consent applies only to that address. Another host or port, or a change from `http` to `https`, removes it.
 - While a consent is in use, there is a warning at the top of the page and an entry in the log after each start of Jellyfin.
 - To withdraw a consent, clear it and save. The plugin stops sending right away, until the address is safe. The libraries and the copies in the portal stay.
@@ -164,37 +162,21 @@ The title depends on Jellyfin. When a library does not download metadata, the ti
 
 ## Backup
 
-The most important folder is `data/filmodex`. It contains the connection secret, the key from which copy identifiers are made, and the account links with the history and favourites sent to the portal. **Treat the backup like a password.**
+Jellyfin's own backup (**Dashboard → Backups**) does not include the plugin's data: the connection to the portal, the library selection and the linked accounts. Restoring it on the same server leaves this data as it is.
 
-```bash
-docker stop "$CONTAINER"
-(umask 077; tar -czf filmodex-backup.tar.gz -C "$CONFIG/data" filmodex)
-docker start "$CONTAINER"
-```
+If the data is lost, for example after you move Jellyfin to a new server:
 
-Restoring. The current folder is not deleted, only renamed to `filmodex-old`:
-
-```bash
-docker stop "$CONTAINER"
-mv "$CONFIG/data/filmodex" "$CONFIG/data/filmodex-old"
-tar -xzf filmodex-backup.tar.gz -C "$CONFIG/data"
-chown -R --reference="$CONFIG" "$CONFIG/data/filmodex"
-docker start "$CONTAINER"
-```
-
-If the `data/filmodex` folder no longer exists, skip the line with `mv`. When everything works, delete `filmodex-old`, because it also contains the secret.
-
-- **An older backup** does no harm: the plugin brings the list in line with the portal by itself and sends the history and favourites again. People linked after the backup was made appear as "Link again".
-- **A new Jellyfin with the old `filmodex` folder** has new accounts, so the old links end and have to be made again.
-- **A backup from before the secret was changed** will not connect. Ask the main portal administrator for a **Reconnection code** for the same server.
-- **Without a backup** you have to connect the server with the same kind of code and select the libraries again. All identifiers change, and the full sync replaces the old copies with new ones.
+1. Install the plugin again.
+2. Ask the main portal administrator for a **Reconnection code** for the same server and connect with it.
+3. Select the libraries again. The full sync replaces the old copies in the portal with new ones.
+4. People link their accounts again.
 
 ## Common problems
 
 | Symptom | What to do |
 |---|---|
 | The code is invalid, used or expired | Ask for a new one. Each code works once and only for 24 hours. |
-| The portal certificate is invalid | Check the portal address and certificate. [Add a self-signed certificate to the trusted ones](INSTALLATION.md#a-self-signed-certificate) or [give your consent](#portal-address-and-weaker-connections). |
+| The portal certificate is invalid | Check the portal address and certificate. With a self-signed certificate you can [give your consent](#portal-address-and-weaker-connections). |
 | This address is not encrypted | The plugin sends nothing. Enter an `https://` address or [select the consent](#portal-address-and-weaker-connections). |
 | The portal redirects to another address | Enter the final address, the one the browser shows after you open the portal. |
 | The portal did not recognize the signature, or there is a time difference | Set the correct time on the server. The allowed difference is 5 minutes. |
@@ -210,11 +192,7 @@ If the `data/filmodex` folder no longer exists, skip the line with `mv`. When ev
 | A movie has a strange title in the portal, for example a folder name | Refresh its metadata in Jellyfin. The correction reaches the portal by itself. |
 | No cover | The image is damaged, has a side shorter than 50 pixels or is huge (over 100 MiB or 150 megapixels). Replace it in Jellyfin. |
 
-The plugin's latest messages (in Polish):
-
-```bash
-docker logs "$CONTAINER" 2>&1 | grep Filmodex | tail -n 30
-```
+The plugin's messages are in **Dashboard → Logs**, in the lines with `Filmodex`. They are always in English.
 
 The plugin's log contains no secrets, titles, file paths or user names, so you can send it to someone.
 

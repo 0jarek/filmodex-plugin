@@ -90,7 +90,7 @@ public sealed class CoverService(PluginStore store, ICoverConverter converter, I
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Komunikat wyjątku zawiera ścieżkę, więc do logu idzie tylko jego typ.
-            log.LogWarning("Nie udało się odczytać okładki ({Error})", ex.GetType().Name);
+            log.LogWarning("Could not read a cover ({Error})", ex.GetType().Name);
             return known?.Sha256;
         }
     }
@@ -111,7 +111,7 @@ public sealed class CoverService(PluginStore store, ICoverConverter converter, I
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                log.LogWarning("Nie udało się odczytać okładki do wysłania ({Error})", ex.GetType().Name);
+                log.LogWarning("Could not read a cover to send ({Error})", ex.GetType().Name);
             }
 
             stale = versionId;
@@ -221,7 +221,7 @@ public sealed class CoverService(PluginStore store, ICoverConverter converter, I
         catch (Exception ex) when (ex is not IOException and not UnauthorizedAccessException)
 #pragma warning restore CA1031
         {
-            log.LogWarning("Nie udało się przerobić okładki ({Error})", ex.GetType().Name);
+            log.LogWarning("Could not convert a cover ({Error})", ex.GetType().Name);
         }
         finally
         {

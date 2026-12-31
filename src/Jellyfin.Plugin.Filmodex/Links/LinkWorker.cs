@@ -48,7 +48,7 @@ public sealed class LinkWorker(LinkEngine engine, LinkSessions pageSessions, IUs
 #pragma warning restore CA1031
                 {
                     // Sam typ: komunikat może zawierać dane użytkownika albo ścieżkę.
-                    log.LogError("Błąd historii oglądania: {Error}", ex.GetType().Name);
+                    log.LogError("Watch history error: {Error}", ex.GetType().Name);
                     await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken).ConfigureAwait(false);
                 }
             }
@@ -94,7 +94,7 @@ public sealed class LinkWorker(LinkEngine engine, LinkSessions pageSessions, IUs
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            log.LogError("Błąd historii oglądania: {Error}", ex.GetType().Name);
+            log.LogError("Watch history error: {Error}", ex.GetType().Name);
         }
     }
 }

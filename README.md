@@ -4,7 +4,7 @@
 
 Shows the movies and series from your Jellyfin server in your own **Filmodex portal**: a private website where several people can browse what is available on one or more Jellyfin servers.
 
-> **Beta (0.10.0).** Back up Jellyfin before you install the plugin, and start with one small library.
+> **Beta (0.10.1).** Back up Jellyfin before you install the plugin, and start with one small library.
 
 The plugin does nothing without a portal. You run the portal yourself: [how to install it](https://github.com/0jarek/filmodex-portal#installation).
 
@@ -53,7 +53,7 @@ If a movie or series has no metadata, its title may be the name of the file or f
 
 ## Updating
 
-Jellyfin downloads new versions by itself. They work after the next restart. The connection and your settings are kept.
+Jellyfin downloads new versions by itself. They work after the next restart. The connection and your settings are kept. [How to update at once](docs/INSTALLATION.md#updating).
 
 What changed: [CHANGELOG.md](CHANGELOG.md).
 

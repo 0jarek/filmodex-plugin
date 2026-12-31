@@ -107,7 +107,7 @@ public sealed partial class SyncEngine
                 _compareBusySince = null;
                 State.CompareNeeded = false;
                 _store.SaveState();
-                _log.LogWarning("Portal jest ciągle zajęty. Porównanie odbędzie się w następnym terminie");
+                _log.LogWarning("The portal is still busy. The comparison will run at the next scheduled time");
             }
 
             _fullDiff = true;
@@ -159,7 +159,7 @@ public sealed partial class SyncEngine
         var (send, remove) = Differences(local, portal);
         if (send.Count + remove.Count > _options.MaxDifferences)
         {
-            _log.LogInformation("Porównanie z portalem: {Count} różnic, więc wychodzi cała lista", send.Count + remove.Count);
+            _log.LogInformation("Comparison with the portal: {Count} differences, so the whole list is sent", send.Count + remove.Count);
             return await FullRunAsync(progress, ct).ConfigureAwait(false);
         }
 
@@ -182,11 +182,11 @@ public sealed partial class SyncEngine
 
         if (State.LastCompareFull is { } last && Now < last + _options.CompareFullInterval)
         {
-            _log.LogWarning("Sumy nadal nie zgadzają się z portalem. Pełny przebieg był już w ciągu ostatniej doby");
+            _log.LogWarning("The checksums still do not match the portal. A full run was already done in the last 24 hours");
             return await FinishCompareAsync(local, "mismatch", count, ct).ConfigureAwait(false);
         }
 
-        _log.LogWarning("Sumy nadal nie zgadzają się z portalem, więc wychodzi cała lista");
+        _log.LogWarning("The checksums still do not match the portal, so the whole list is sent");
         State.LastCompareFull = Now;
         State.LastCompare = new CompareSummary(Now, "full", count);
         RequireFullSync();
@@ -361,7 +361,7 @@ public sealed partial class SyncEngine
             throw new CompareUnsupportedException();
         }
 
-        _log.LogInformation("Porównanie z portalem: wysłane pozycje {Sent}, usunięte {Removed}", send.Count, remove.Count);
+        _log.LogInformation("Comparison with the portal: items sent {Sent}, removed {Removed}", send.Count, remove.Count);
         var jobs = await FinishJobsAsync(ct).ConfigureAwait(false);
         return [.. _sentJobs.Where(s => jobs.GetValueOrDefault(s.Value)).Select(s => s.Key)];
     }
@@ -415,7 +415,7 @@ public sealed partial class SyncEngine
             if (refused > 0)
             {
                 _store.SaveState();
-                _log.LogWarning("Portal nie przyjął {Count} pozycji. Nie wyślemy ich ponownie, dopóki się nie zmienią", refused);
+                _log.LogWarning("The portal did not accept {Count} items. They are not sent again until they change", refused);
             }
 
             if (other > 0 || refused == 0)
@@ -446,7 +446,7 @@ public sealed partial class SyncEngine
         _covers.Save();
         RefreshStats();
         _store.SaveState();
-        _log.LogInformation("Porównanie z portalem zakończone: {Result}, różnic: {Count}", State.LastCompare.Result, count);
+        _log.LogInformation("Comparison with the portal finished: {Result}, differences: {Count}", State.LastCompare.Result, count);
         await AfterSyncAsync(ct).ConfigureAwait(false);
         return local.Partial ? FullSyncResult.Incomplete : FullSyncResult.Completed;
     }
@@ -586,7 +586,7 @@ public sealed partial class SyncEngine
         }
 
         State.FullSyncAsked = number;
-        _log.LogInformation("Portal prosi o pełną listę");
+        _log.LogInformation("The portal asks for the full list");
         var stopped = Stopped;
         State.StoppedUntil = null;
         if (State.FullSyncNeeded && (!stopped || State.LastRunBlocked))

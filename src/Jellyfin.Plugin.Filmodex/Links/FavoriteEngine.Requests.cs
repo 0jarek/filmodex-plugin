@@ -80,7 +80,7 @@ public sealed partial class FavoriteEngine
             var wait = _options.ListenBackoff[Math.Min(_listenFailures, _options.ListenBackoff.Count - 1)] * (0.75 + (Random.Shared.NextDouble() / 2));
             if (_listenFailures++ == 0)
             {
-                _log.LogWarning("Pytanie o ulubione nie powiodło się, błąd portalu: {Code}", ex.Code);
+                _log.LogWarning("Could not ask the portal about favorites, portal error: {Code}", ex.Code);
             }
 
             await Task.Delay(ex.RetryAfter is { } retry && retry > wait ? retry : wait, ct).ConfigureAwait(false);
@@ -169,7 +169,7 @@ public sealed partial class FavoriteEngine
                 }
             }
 
-            _log.LogInformation("Prośby o zmianę ulubionych: {Done} wykonanych, {Other} pozostałych", jobs.Count(j => j.Result == Done), jobs.Count(j => j.Result != Done));
+            _log.LogInformation("Requests to change favorites: {Done} done, {Other} others", jobs.Count(j => j.Result == Done), jobs.Count(j => j.Result != Done));
         }
 
         return [.. jobs.Where(j => j.Result is not null).Select(j => new FavoriteResult(j.Request.RequestId!, j.Result!))];
@@ -285,7 +285,7 @@ public sealed partial class FavoriteEngine
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            _log.LogWarning("Zapis ulubionego nie powiódł się: {Error}", ex.GetType().Name);
+            _log.LogWarning("Could not save a favorite: {Error}", ex.GetType().Name);
         }
         finally
         {

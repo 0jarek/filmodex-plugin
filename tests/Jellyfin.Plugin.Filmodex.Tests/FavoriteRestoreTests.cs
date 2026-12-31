@@ -97,7 +97,7 @@ public sealed class FavoriteRestoreTests
         await home.Step();
         await home.Step();
         Assert.Equal(4, home.Hearts.Writes.Count);
-        Assert.Equal(1, home.LogLines("Przywrócono stan"));
+        Assert.Equal(1, home.LogLines("Restored the playback state"));
     }
 
     [Theory]
@@ -129,7 +129,7 @@ public sealed class FavoriteRestoreTests
 
         Assert.Equal(3 + 5, home.Hearts.Writes.Count);
         Assert.True(home.State.Favorite);
-        Assert.Equal(1, home.LogLines("Nie udało się przywrócić"));
+        Assert.Equal(1, home.LogLines("Could not restore the playback state"));
         Assert.Equal(0, home.LogLines("Pierwszy") + home.LogLines("Jellyfinowicz"));
     }
 

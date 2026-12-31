@@ -41,7 +41,7 @@ public sealed class SyncWorker(SyncEngine engine, ILibraryManager library, ITask
 #pragma warning restore CA1031
                 {
                     // Sam typ: komunikat może zawierać ścieżkę pliku.
-                    log.LogError("Błąd synchronizacji: {Error}", ex.GetType().Name);
+                    log.LogError("Sync error: {Error}", ex.GetType().Name);
                     await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken).ConfigureAwait(false);
                 }
 
@@ -90,13 +90,15 @@ public sealed class AfterLibraryScan(SyncEngine engine) : ILibraryPostScanTask
     }
 }
 
-public sealed class FullSyncTask(SyncEngine engine, IHostApplicationLifetime lifetime) : IScheduledTask
+public sealed class FullSyncTask(SyncEngine engine, IHostApplicationLifetime lifetime, ServerLanguage language) : IScheduledTask
 {
-    public string Name => AppInfo.DisplayName + ": pełna synchronizacja";
+    public string Name => AppInfo.DisplayName + language.Pick(": full sync", ": pełna synchronizacja");
 
     public string Key => "FilmodexFullSync";
 
-    public string Description => "Porównuje z portalem listę filmów i seriali z wybranych bibliotek i wysyła różnice. Do starszego portalu wysyła całą listę.";
+    public string Description => language.Pick(
+        "Compares the list of movies and series from the selected libraries with the portal and sends the differences. An older portal gets the whole list.",
+        "Porównuje z portalem listę filmów i seriali z wybranych bibliotek i wysyła różnice. Do starszego portalu wysyła całą listę.");
 
     public string Category => AppInfo.DisplayName;
 

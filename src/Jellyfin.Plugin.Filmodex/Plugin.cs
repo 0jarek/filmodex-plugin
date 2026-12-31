@@ -7,6 +7,7 @@ using Jellyfin.Plugin.Filmodex.Sync;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Events;
 using MediaBrowser.Controller.Plugins;
 using MediaBrowser.Model.Plugins;
@@ -20,8 +21,12 @@ namespace Jellyfin.Plugin.Filmodex;
 /// </summary>
 public class Plugin : BasePlugin, IHasWebPages
 {
-    public Plugin(IApplicationPaths paths)
+    private readonly ServerLanguage _language;
+
+    public Plugin(IApplicationPaths paths, ServerLanguage language)
     {
+        _language = language;
+
         // Robi to dopiero BasePlugin{T}. Bez wersji i ścieżki Jellyfin wyłącza plugin, a lista pluginów kończy się błędem.
         var assembly = GetType().Assembly;
         SetAttributes(assembly.Location, Path.Combine(paths.DataPath, "filmodex"), assembly.GetName().Version!);
@@ -29,7 +34,9 @@ public class Plugin : BasePlugin, IHasWebPages
 
     public override string Name => AppInfo.DisplayName;
 
-    public override string Description => "Wysyła do portalu listę filmów i seriali oraz ich dane techniczne, a po połączeniu konta także historię oglądania i ulubione.";
+    public override string Description => _language.Pick(
+        "Sends the list of movies and series with their technical data to the portal and, for linked accounts, watch history and favorites.",
+        "Wysyła do portalu listę filmów i seriali oraz ich dane techniczne, a po połączeniu konta także historię oglądania i ulubione.");
 
     public override Guid Id => new("0c1de8a4-6f3b-4d5e-9b7a-2f64c08e51d7");
 
@@ -41,6 +48,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
+        serviceCollection.AddSingleton(p => new ServerLanguage(() => p.GetRequiredService<IServerConfigurationManager>().Configuration.UICulture));
         serviceCollection.AddSingleton(p => new PluginStore(Path.Combine(p.GetRequiredService<IApplicationPaths>().DataPath, "filmodex")));
         serviceCollection.AddSingleton<ICatalog, JellyfinCatalog>();
         serviceCollection.AddSingleton<ICoverConverter, JellyfinCoverConverter>();

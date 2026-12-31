@@ -4,7 +4,7 @@
 
 Pokazuje filmy i seriale z Twojego Jellyfina w Twoim własnym **portalu Filmodex**. To prywatna strona, na której kilka osób może przeglądać, co jest dostępne na jednym lub kilku serwerach Jellyfin.
 
-> **Beta (0.10.0).** Przed instalacją zrób kopię zapasową Jellyfina i zacznij od jednej małej biblioteki.
+> **Beta (0.10.1).** Przed instalacją zrób kopię zapasową Jellyfina i zacznij od jednej małej biblioteki.
 
 Bez portalu plugin nic nie robi. Portal uruchamiasz samodzielnie: [jak go zainstalować](https://github.com/0jarek/filmodex-portal/blob/main/README.pl.md#instalacja).
 
@@ -53,7 +53,7 @@ Gdy film lub serial nie ma metadanych, jego tytułem może być nazwa pliku lub 
 
 ## Aktualizacja
 
-Jellyfin sam pobiera nowe wersje. Działają po następnym ponownym uruchomieniu. Połączenie i ustawienia zostają.
+Jellyfin sam pobiera nowe wersje. Działają po następnym ponownym uruchomieniu. Połączenie i ustawienia zostają. [Jak zaktualizować od razu](docs/pl/INSTALLATION.md#aktualizacja).
 
 Co się zmieniło: [CHANGELOG.md](CHANGELOG.md) (po angielsku).
 
